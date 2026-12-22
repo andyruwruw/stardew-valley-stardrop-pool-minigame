@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using MinigameFramework.Render.Filters.Animations;
 
-namespace StardopPoolMinigame.Render.Filters.Animations
+namespace StardropPool.Render.Filters.Animations
 {
     class BallFlashingAnimation : Animation
     {

@@ -1,4 +1,4 @@
-﻿namespace StardopPoolMinigame.Enums
+﻿namespace StardropPool.Enums
 {
     /// <summary>
     /// Enumerates the style of cue.

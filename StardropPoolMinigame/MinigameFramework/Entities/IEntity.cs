@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using MinigameFramework.Render.Filters.Transitions;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MinigameFramework.Enums;
@@ -120,12 +121,12 @@ namespace MinigameFramework.Entities
         /// <summary>
         /// Retrieves the entity's entering transition.
         /// </summary>
-		IFilter? GetEnteringTransition();
+        ITransition? GetEnteringTransition();
 
         /// <summary>
         /// Retrieves the entity's exiting transition.
         /// </summary>
-        IFilter? GetExitingTransition();
+        ITransition? GetExitingTransition();
 
         /// <summary>
         /// Retrieves the total height of the <see cref="IEntity"/>.
@@ -255,52 +256,52 @@ namespace MinigameFramework.Entities
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleClick();
+        void HandleClick();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleClickHeld();
+        void HandleClickHeld();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleClickReleased();
+        void HandleClickReleased();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleHover();
+        void HandleHover();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleKeyPress();
+        void HandleKeyPress();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleKeyRelease();
+        void HandleKeyRelease();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleRightClick();
+        void HandleRightClick();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleRightClickHeld();
+        void HandleRightClickHeld();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleRightClickReleased();
+        void HandleRightClickReleased();
 
         /// <summary>
         /// Handles a given event and calls delegates.
         /// </summary>
-		void HandleUnhover();
+        void HandleUnhover();
 
         /// <summary>
         /// Whether this entity should be centered in its parent.
@@ -396,7 +397,7 @@ namespace MinigameFramework.Entities
         /// <summary>
         /// General update for a scene.
         /// </summary>
-		void Update(GameTime time);
+        void Update(GameTime time);
 
         /// <summary>
         /// Updates based on an event.
@@ -416,7 +417,7 @@ namespace MinigameFramework.Entities
         /// <summary>
         /// Updates based on an event.
         /// </summary>
-		void UpdateHover();
+        void UpdateHover();
 
         /// <summary>
         /// Updates based on an event.

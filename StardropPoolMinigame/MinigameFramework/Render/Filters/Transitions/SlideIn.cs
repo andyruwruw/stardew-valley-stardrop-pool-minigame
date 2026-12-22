@@ -85,13 +85,13 @@ namespace MinigameFramework.Render.Filters.Transitions
                 EaseOut(
                     progress * _duration,
                     destination.X,
-                    _difference.X * RenderHelpers.TileScale(),
+                    _difference.X,
                     _duration
                 ),
                 EaseOut(
                     progress * _duration,
                     destination.Y,
-                    _difference.Y * RenderHelpers.TileScale(),
+                    _difference.Y,
                     _duration)
                 );
         }

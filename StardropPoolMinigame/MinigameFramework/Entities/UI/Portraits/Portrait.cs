@@ -29,10 +29,6 @@ namespace MinigameFramework.Entities.UI.Portraits
         /// </summary>
         protected PortraitEmotion _emotion;
 
-        /// <summary>
-        /// Scale the portrait.
-        /// </summary>
-        protected float _scale;
 
         /// <summary>
         /// Whether to display the portrait darker.
@@ -58,48 +54,11 @@ namespace MinigameFramework.Entities.UI.Portraits
         /// Instantiates a portrait display.
         /// </summary>
         /// <param name="name">NPC's name.</param>
-        /// <param name="anchor"><see cref="Entity">Entity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
         /// <param name="emotion">What emotion to display.</param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         /// <param name="scale">Scale the portrait.</param>
         public Portrait(
             DisplayableNPC name,
-            IEntity? parent = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            string? key = null,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             PortraitEmotion emotion = PortraitEmotion.Default,
             float scale = 1f,
             bool isDarker = false,
@@ -107,39 +66,7 @@ namespace MinigameFramework.Entities.UI.Portraits
             bool isShining = false,
             bool isSilhouette = false
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         ) {
             _name = name;
             _emotion = emotion;
@@ -156,6 +83,24 @@ namespace MinigameFramework.Entities.UI.Portraits
         public PortraitEmotion GetEmotion()
         {
             return _emotion;
+        }
+
+        /// <summary>
+        /// Changes the displayed emotion.
+        /// </summary>
+        /// <param name="emotion">Emotion to show.</param>
+        public void SetEmotion(PortraitEmotion emotion)
+        {
+            _emotion = emotion;
+        }
+
+        /// <summary>
+        /// Shows or hides the portrait as a black silhouette.
+        /// </summary>
+        /// <param name="isSilhouette">Whether to draw a silhouette.</param>
+        public void SetSilhouette(bool isSilhouette)
+        {
+            _isSilhouette = isSilhouette;
         }
 
         /// <inheritdoc cref="IEntity.GetName"/>
@@ -346,10 +291,10 @@ namespace MinigameFramework.Entities.UI.Portraits
             return Color.White;
         }
 
-        /// <inheritdoc cref="Entity.GetRawSource"/>
-        protected override Microsoft.Xna.Framework.Rectangle GetRawSource()
+        /// <inheritdoc cref="Entity.GetSource"/>
+        protected override Microsoft.Xna.Framework.Rectangle GetSource(Microsoft.Xna.Framework.Rectangle? overrideSource = null)
         {
-            Texture2D tileSheet = GetTileset();
+            Texture2D? tileSheet = GetTileset();
             int size = GenericTextureConstants.Portrait.Size;
 
             if (tileSheet == null)

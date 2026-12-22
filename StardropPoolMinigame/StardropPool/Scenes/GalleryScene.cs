@@ -1,15 +1,32 @@
+using Microsoft.Xna.Framework;
+using MinigameFramework.Constants;
 using MinigameFramework.Entities;
-using MinigameFramework.Scenes;
 using MinigameFramework.Utilities;
-using StardopPoolMinigame.Constants;
+using StardropPool.Constants;
+using StardropPool.Entities.Game;
 
-namespace StardopPoolMinigame.Scenes
+namespace StardropPool.Scenes
 {
     /// <summary>
-    /// Looking through your queues.
+    /// Shows off every ball, spinning.
     /// </summary>
-    class GalleryScene : Scene
+    class GalleryScene : PoolScene
     {
+        /// <summary>
+        /// Balls per row.
+        /// </summary>
+        public const int Columns = 5;
+
+        /// <summary>
+        /// Distance between ball centers.
+        /// </summary>
+        public const float Spacing = 32f;
+
+        /// <summary>
+        /// Top of the first row of balls.
+        /// </summary>
+        public const float GridTop = 60f;
+
         /// <summary>
         /// Instantiates a <see cref="GalleryScene"/>.
         /// </summary>
@@ -27,7 +44,40 @@ namespace StardopPoolMinigame.Scenes
         /// <inheritdoc cref="Scene.InitializeEntities"/>
         protected override IList<IEntity> InitializeEntities()
         {
-            return new List<IEntity>();
+            List<IEntity> entities = new List<IEntity>
+            {
+                CreateCenteredText(
+                    "title",
+                    Translations.GetTranslation("menu.title.gallery"),
+                    16f
+                ),
+            };
+
+            float left = (GenericRenderConstants.MinigameScreen.Width - (Columns - 1) * Spacing) / 2f;
+
+            for (int number = 1; number <= 15; number++)
+            {
+                int index = number - 1;
+                Ball ball = new Ball(
+                    options: new EntityOptions
+                    {
+                        Key = $"gallery-ball-{number}",
+                        LayerDepth = 0.0040f,
+                    },
+                    number: number,
+                    isSpinning: true
+                );
+
+                ball.SetCenter(new Vector2(
+                    left + index % Columns * Spacing,
+                    GridTop + index / Columns * Spacing
+                ));
+                entities.Add(ball);
+            }
+
+            entities.Add(CreateBackButton());
+
+            return entities;
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using MinigameFramework.Constants;
 
-namespace StardopPoolMinigame.Constants
+namespace StardropPool.Constants
 {
     static class RenderConstants
     {
@@ -8,90 +8,90 @@ namespace StardopPoolMinigame.Constants
         {
             public static class Portraits
             {
-                public static float TopMargin = TextureConstants.BarShelves.Height - GenericTextureConstants.Portrait.Size;
+                public static readonly float TopMargin = TextureConstants.BarShelves.Height - GenericTextureConstants.Portrait.Size;
 
-                public static float Gap = GenericTextureConstants.Portrait.Size;
+                public const float Gap = GenericTextureConstants.Portrait.Size;
             }
 
             public static class Buttons
             {
-                public static float TopMargin = TextureConstants.BarShelves.Height + 12f;
+                public static readonly float TopMargin = TextureConstants.BarShelves.Height + 12f;
 
-                public static float Gap = 4f;
+                public const float Gap = 4f;
 
-                public static float Height = GenericRenderConstants.Font.CharacterHeight + RenderConstants.MainMenuScene.Buttons.Gap;
+                public const float Height = GenericRenderConstants.Font.CharacterHeight + RenderConstants.MainMenuScene.Buttons.Gap;
             }
 
             public static class  GameTitle
             {
-                public static float TopMargin = 6f;
+                public const float TopMargin = 6f;
             }
         }
 
         public static class Entities
         {
-            public class Ball
+            public static class Ball
             {
-                public static float MarginLeft = 1f;
+                public const float MarginLeft = 1f;
 
-                public static float MarginTop = 0f;
+                public const float MarginTop = 0f;
             }
 
             public static class BallButton
             {
-                public static float InnerPadding = 12f;
+                public const float InnerPadding = 12f;
 
-                public static float LeftOffset = 4f;
+                public const float LeftOffset = 4f;
             }
 
-            public class Particle
+            public static class Particle
             {
-                public class Spark
+                public static class Spark
                 {
-                    public static int FrameDuration = 4;
+                    public const int FrameDuration = 4;
 
-                    public static int Frames = 3;
+                    public const int Frames = 3;
 
-                    public static float MarginLeft = 3f;
+                    public const float MarginLeft = 3f;
 
-                    public static float MarginTop = 3f;
+                    public const float MarginTop = 3f;
                 }
             }
 
-            public class PortraitFire
+            public static class PortraitFire
             {
-                public static int FrameDuration = 4;
+                public const int FrameDuration = 4;
 
-                public static int Frames = 8;
+                public const int Frames = 8;
             }
 
-            public class TableSegment
+            public static class TableSegment
             {
-                public static int AngledPocketBareEdgeLength = 6;
+                public const int AngledPocketBareEdgeLength = 6;
 
-                public static int AngledPocketBorderOffset = 3;
+                public const int AngledPocketBorderOffset = 3;
 
-                public static int Border = 10;
+                public const int Border = 10;
 
-                public static int FlatPocketBareEdgeLength = 3;
+                public const int FlatPocketBareEdgeLength = 3;
 
-                public static int FlatPocketBorderOffset = -2;
+                public const int FlatPocketBorderOffset = -2;
 
-                public static int Lip = 5;
+                public const int Lip = 5;
 
-                public static int Margin = 3;
+                public const int Margin = 3;
 
-                public static int PassableLip = 2;
+                public const int PassableLip = 2;
 
-                public static int PocketAngledEdgeHeight = 3;
+                public const int PocketAngledEdgeHeight = 3;
 
-                public static int PocketRadius = 7;
+                public const int PocketRadius = 7;
 
-                public static int UnpassableLip = 3;
+                public const int UnpassableLip = 3;
 
-                public static int SpaceToBounceableSurface = Margin + Border + UnpassableLip;
+                public const int SpaceToBounceableSurface = Margin + Border + UnpassableLip;
 
-                public static int VerticalPocketStraightEdgeHeight = 2;
+                public const int VerticalPocketStraightEdgeHeight = 2;
             }
         }
     }

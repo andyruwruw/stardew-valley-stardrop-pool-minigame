@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using MinigameFramework.Entities;
 using MinigameFramework.Constants;
 using MinigameFramework.Enums;
 using MinigameFramework.Render;
@@ -12,19 +13,9 @@ namespace MinigameFramework.Entities.UI.Text
     class Text : Entity
     {
         /// <summary>
-        /// Height of the component.
-        /// </summary>
-        protected float _height = -1;
-
-        /// <summary>
         /// Whether to center the text.
         /// </summary>
         protected bool _isCentered;
-
-        /// <summary>
-        /// Maximum width to allow the text to span.
-        /// </summary>
-        protected float _maxWidth;
 
         /// <summary>
         /// The height resulting from the width and text displayed.
@@ -32,104 +23,23 @@ namespace MinigameFramework.Entities.UI.Text
         protected float _resultingHeight;
 
         /// <summary>
-        /// Scale of the text.
-        /// </summary>
-        protected float _scale;
-
-        /// <summary>
         /// Text to display.
         /// </summary>
         protected string _text;
 
         /// <summary>
-        /// The width of the component.
-        /// </summary>
-        protected float _width = -1;
-
-        /// <summary>
         /// Instantiates a new text item.
         /// </summary>
         /// <param name="text">The text to be displayed.</param>
-        /// <param name="anchor"><see cref="Entity">Entity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
-        /// <param name="maxWidth">Maximum width of the component.</param>
         /// <param name="scale">Scale multiplier for sizing.</param>
         /// <param name="isCentered">Whether to center the content.</param>
-        /// <param name="isHoverable">Whether this component is hoverable.</param>
         public Text(
             string text,
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = false,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             float scale = 1f,
             bool isCentered = false
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         ) {
             _text = text;
             _scale = scale;
@@ -157,14 +67,6 @@ namespace MinigameFramework.Entities.UI.Text
         }
 
         /// <summary>
-        /// Returns the max width of the  component.
-        /// </summary>
-        public float GetMaxWidth()
-        {
-            return _maxWidth;
-        }
-
-        /// <summary>
         /// Retrieves the text displayed.
         /// </summary>
         public string GetText()
@@ -185,13 +87,13 @@ namespace MinigameFramework.Entities.UI.Text
 
             foreach (Character entity in GetChildren())
             {
-                if (entity.GetTopLeft().X < minimum)
+                if (entity.GetAnchor().X < minimum)
                 {
-                    minimum = entity.GetTopLeft().X;
+                    minimum = entity.GetAnchor().X;
                 }
-                if (entity.GetTopLeft().X + entity.GetWidth() > maximum)
+                if (entity.GetAnchor().X + entity.GetWidth() > maximum)
                 {
-                    maximum = entity.GetTopLeft().X + entity.GetWidth();
+                    maximum = entity.GetAnchor().X + entity.GetWidth();
                 }
             }
 
@@ -201,7 +103,7 @@ namespace MinigameFramework.Entities.UI.Text
         }
 
         /// <inheritdoc cref="IEntity.HandleHover"/>
-		public override void HandleHover()
+        public override void HandleHover()
         {
             base.HandleHover();
 
@@ -212,7 +114,7 @@ namespace MinigameFramework.Entities.UI.Text
         }
 
         /// <inheritdoc cref="IEntity.HandleUnhover"/>
-		public override void HandleUnhover()
+        public override void HandleUnhover()
         {
             base.HandleUnhover();
             
@@ -225,15 +127,19 @@ namespace MinigameFramework.Entities.UI.Text
         /// <inheritdoc cref="IEntity.SetAnchor"/>
         public override void SetAnchor(Vector2 anchor)
         {
+            Vector2 delta = anchor - _anchor;
+
             base.SetAnchor(anchor);
 
-            InitializeCharacters();
+            foreach (IEntity character in _children)
+            {
+                character.SetAnchor(character.GetAnchor() + delta);
+            }
         }
 
         /// <summary>
         /// Sets a new max width.
         /// </summary>
-        /// <param name="maxWidth">New max width.</param>
         public void SetMaxWidth(float maxWidth)
         {
             if (maxWidth <= 0 || maxWidth == _maxWidth)
@@ -313,7 +219,7 @@ namespace MinigameFramework.Entities.UI.Text
                         wordLength += GenericRenderConstants.Font.SpaceBetweenCharacters * _scale + characterBounds.Width * _scale;
                     }
 
-                    if (lineLength + GenericRenderConstants.Font.SpaceWidth * _scale + wordLength > _maxWidth)
+                    if (_maxWidth > 0 && lineLength + GenericRenderConstants.Font.SpaceWidth * _scale + wordLength > _maxWidth)
                     {
                         finishedLines.Add(line);
                         finishedLineLengths.Add(lineLength);
@@ -378,7 +284,7 @@ namespace MinigameFramework.Entities.UI.Text
                     for (int i = 0; i < finishedLines.Count; i++)
                     {
                         float cursor = 0;
-                        float leftMargin = _isCentered ? (_maxWidth - finishedLineLengths[i]) / 2 : 0;
+                        float leftMargin = _isCentered && _maxWidth > 0 && _maxWidth < float.MaxValue ? (_maxWidth - finishedLineLengths[i]) / 2 : 0;
 
                         foreach (char lineCharacter in finishedLines[i])
                             if (lineCharacter == ' ')
@@ -389,20 +295,21 @@ namespace MinigameFramework.Entities.UI.Text
                             {
                                 Rectangle characterBounds = GenericTextures.GetCharacterBoundsFromChar(lineCharacter);
 
-                                float x = GetTopLeft().X + cursor + GenericRenderConstants.Font.SpaceBetweenCharacters * _scale + leftMargin;
-                                float y = GetTopLeft().Y + lineIndex * (GenericRenderConstants.Font.CharacterHeight * _scale + GenericRenderConstants.Font.LineSpacing * _scale);
+                                float x = GetAnchor().X + cursor + GenericRenderConstants.Font.SpaceBetweenCharacters * _scale + leftMargin;
+                                float y = GetAnchor().Y + lineIndex * (GenericRenderConstants.Font.CharacterHeight * _scale + GenericRenderConstants.Font.LineSpacing * _scale);
 
                                 _children.Add(new Character(
                                     lineCharacter,
-                                    _scale,
-                                    new Vector2(
-                                        x,
-                                        y
-                                    ),
-                                    _layerDepth,
-                                    Origin.TopLeft,
-                                    _enteringTransition,
-                                    _exitingTransition
+                                    scale: _scale,
+                                    options: new EntityOptions
+                                    {
+                                        Anchor = new Vector2(
+                                            x,
+                                            y
+                                        ),
+                                        Position = Position.Absolute,
+                                        LayerDepth = _layerDepth,
+                                    }
                                 ));
 
                                 if (x < left)
@@ -436,8 +343,8 @@ namespace MinigameFramework.Entities.UI.Text
                 characterIndex += 1;
             }
 
-            _height = bottom - top;
-            _width = right - left;
+            _height = _children.Count > 0 ? bottom - top : 0f;
+            _width = _children.Count > 0 ? right - left : 0f;
         }
     }
 }

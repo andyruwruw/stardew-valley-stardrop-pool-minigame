@@ -1,14 +1,16 @@
 using MinigameFramework.Entities;
-using MinigameFramework.Scenes;
 using MinigameFramework.Utilities;
-using StardopPoolMinigame.Constants;
+using StardropPool.Constants;
 
-namespace StardopPoolMinigame.Scenes
+namespace StardropPool.Scenes
 {
     /// <summary>
-    /// Waiting for another player to join.
+    /// Holding screen while waiting for another farmer to join.
     /// </summary>
-    class MultiplayerWaitScene : Scene
+    /// <remarks>
+    /// Networked play is not implemented yet, so this only offers a way back.
+    /// </remarks>
+    class MultiplayerWaitScene : PoolScene
     {
         /// <summary>
         /// Instantiates a <see cref="MultiplayerWaitScene"/>.
@@ -27,7 +29,15 @@ namespace StardopPoolMinigame.Scenes
         /// <inheritdoc cref="Scene.InitializeEntities"/>
         protected override IList<IEntity> InitializeEntities()
         {
-            return new List<IEntity>();
+            return new List<IEntity>
+            {
+                CreateCenteredText(
+                    "title",
+                    Translations.GetTranslation("menu.title.multiplayer-wait"),
+                    100f
+                ),
+                CreateBackButton(),
+            };
         }
     }
 }

@@ -1,4 +1,4 @@
-namespace StardopPoolMinigame.Enums
+namespace StardropPool.Enums
 {
     /// <summary>
     /// Modification settings for a g ame.

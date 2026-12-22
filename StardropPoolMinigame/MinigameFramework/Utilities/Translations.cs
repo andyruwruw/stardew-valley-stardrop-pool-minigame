@@ -11,6 +11,15 @@ namespace MinigameFramework.Utilities
         public static ITranslationHelper? Helper;
 
         /// <summary>
+        /// Whether a key has a non-empty translation.
+        /// </summary>
+        /// <param name="key">Translated string ID</param>
+        public static bool HasTranslation(string key)
+        {
+            return Helper != null && Helper.Get(key).HasValue() && Helper.Get(key).ToString().Length > 0;
+        }
+
+        /// <summary>
         /// Retrieves translated string from <see href="https://stardewvalleywiki.com/Modding:Translations">i18n folder</see> by ID.
         /// </summary>
         /// <param name="key">Translated string ID</param>

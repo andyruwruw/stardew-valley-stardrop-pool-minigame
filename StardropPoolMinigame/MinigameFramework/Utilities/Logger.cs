@@ -26,7 +26,7 @@ namespace MinigameFramework.Utilities
         /// </summary>
         /// <param name="vector"><see cref="Vector2"/> to stringify</param>
         /// <returns>String of <see cref="Vector2"/> value</returns>
-		public static string LogVector2(Vector2 vector)
+        public static string LogVector2(Vector2 vector)
         {
             return $"[X: {vector.X} Y: {vector.Y}]";
         }

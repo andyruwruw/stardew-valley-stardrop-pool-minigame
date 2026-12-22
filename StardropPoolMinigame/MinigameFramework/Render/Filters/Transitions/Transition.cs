@@ -5,7 +5,7 @@ namespace MinigameFramework.Render.Filters.Transitions
     /// <summary>
     /// An entering or exiting transition for an entity.
     /// </summary>
-    abstract class Transition : Filter
+    abstract class Transition : Filter, ITransition
     {
         /// <summary>
         /// Delay before starting transition.
@@ -125,7 +125,7 @@ namespace MinigameFramework.Render.Filters.Transitions
                 SetKey();
             }
 
-            _endingTick = Utilities.Timer.StartTimer($"{_key}") + GetDelay() + _duration;
+            _endingTick = Utilities.Timer.RestartTimer(_key!) + GetDelay() + _duration;
         }
 
         /// <summary>
@@ -149,7 +149,7 @@ namespace MinigameFramework.Render.Filters.Transitions
                 SetKey();
             }
 
-            float progress = ((float)Utilities.Timer.CheckTimer($"{_key}") - GetDelay()) / (float)_duration;
+            float progress = ((float)Utilities.Timer.CheckTimer(_key!) - GetDelay()) / (float)_duration;
 
             if (progress > 1f)
             {

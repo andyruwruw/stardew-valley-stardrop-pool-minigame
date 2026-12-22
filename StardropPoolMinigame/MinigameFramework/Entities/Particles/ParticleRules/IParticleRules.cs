@@ -1,5 +1,5 @@
 ﻿using MinigameFramework.Structures;
-using StardopPoolMinigame.Entities.Game.Table;
+using StardropPool.Entities.Game.Table;
 
 namespace MinigameFramework.Entities.Particles.ParticleRules
 {
@@ -29,7 +29,7 @@ namespace MinigameFramework.Entities.Particles.ParticleRules
         /// <param name="graph"></param>
         /// <param name="ignoreEntitiesKeys"></param>
         /// <returns></returns>
-		void IntangibleInteractions(
+        void IntangibleInteractions(
             IEntity entity,
             IGraph? graph,
             IList<string>? ignoreEntitiesKeys = null
@@ -43,7 +43,7 @@ namespace MinigameFramework.Entities.Particles.ParticleRules
         /// <param name="tableSegment"></param>
         /// <param name="ignoreEntitiesKeys"></param>
         /// <returns></returns>
-		void TangibleInteractions(
+        void TangibleInteractions(
             IEntity entity,
             IGraph? graph,
             TableSegment? tableSegment = null,

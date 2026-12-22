@@ -4,7 +4,7 @@
   "Version": "1.0.0",
   "Description": "Fully functioning 8-Ball Pool Minigame within Stardew Valley. Play with multiplayer friends, or against NPCs!",
   "UniqueID": "andyruwruw.StardropPoolMinigame",
-  "EntryDll": "StardopPoolMinigame.dll",
+  "EntryDll": "StardropPoolMinigame.dll",
   "MinimumApiVersion": "4.0.0",
-  "UpdateKeys": []
+  "UpdateKeys": [ "GitHub:andyruwruw/stardew-valley-stardrop-pool-minigame" ]
 }

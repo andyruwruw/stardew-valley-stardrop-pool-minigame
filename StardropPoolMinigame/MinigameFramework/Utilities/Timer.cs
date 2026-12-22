@@ -1,4 +1,5 @@
-﻿using StardewValley;
+﻿using StardewModdingAPI.Utilities;
+using StardewValley;
 
 namespace MinigameFramework.Utilities
 {
@@ -11,7 +12,7 @@ namespace MinigameFramework.Utilities
         /// <summary>
         /// Dictionary of keys and their start times.
         /// </summary>
-        private static Dictionary<string, int> _timings = new Dictionary<string, int>();
+        private static readonly PerScreen<Dictionary<string, int>> _timings = new PerScreen<Dictionary<string, int>>(() => new Dictionary<string, int>());
 
         /// <summary>
         /// Returns the number of ticks since a timer was started by key
@@ -20,12 +21,12 @@ namespace MinigameFramework.Utilities
         /// <returns>Number of ticks since timer started, <c>-1</c> on failure to find key</returns>
         public static int CheckTimer(string key)
         {
-            if (!_timings.ContainsKey(key))
+            if (!_timings.Value.ContainsKey(key))
             {
                 return -1;
             }
 
-            return Game1.ticks - _timings[key];
+            return Game1.ticks - _timings.Value[key];
         }
 
         /// <summary>
@@ -36,14 +37,14 @@ namespace MinigameFramework.Utilities
         /// <returns>Number of ticks since timer started, <c>-1</c> on failure to find key</returns>
         public static int EndTimer(string key)
         {
-            if (!_timings.ContainsKey(key))
+            if (!_timings.Value.ContainsKey(key))
             {
                 return -1;
             }
 
-            int elapsed = Game1.ticks - _timings[key];
+            int elapsed = Game1.ticks - _timings.Value[key];
 
-            _timings.Remove(key);
+            _timings.Value.Remove(key);
 
             return elapsed;
         }
@@ -55,16 +56,36 @@ namespace MinigameFramework.Utilities
         /// <returns><c>0</c> on success, <c>-1</c> on overlapping keys</returns>
         public static int StartTimer(string key)
         {
-            if (_timings.ContainsKey(key))
+            if (_timings.Value.ContainsKey(key))
             {
                 return -1;
             }
 
             int now = Game1.ticks;
 
-            _timings.Add(key, now);
+            _timings.Value.Add(key, now);
 
             return 0;
+        }
+
+        /// <summary>
+        /// Starts a timer, replacing any running timer with the same key.
+        /// </summary>
+        /// <param name="key">Timer key.</param>
+        /// <returns>Always 0.</returns>
+        public static int RestartTimer(string key)
+        {
+            _timings.Value.Remove(key);
+
+            return StartTimer(key);
+        }
+
+        /// <summary>
+        /// Drops every timer for the current screen.
+        /// </summary>
+        public static void Clear()
+        {
+            _timings.Value.Clear();
         }
     }
 }

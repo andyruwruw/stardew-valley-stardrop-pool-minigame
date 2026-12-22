@@ -1,127 +1,146 @@
 ﻿using Microsoft.Xna.Framework;
+using MinigameFramework.Constants;
 using MinigameFramework.Entities;
 using MinigameFramework.Enums;
-using MinigameFramework.Render.Filters;
-using StardopPoolMinigame.Constants;
-using StardopPoolMinigame.Enums;
+using StardropPool.Constants;
+using StardropPool.Enums;
 
-namespace StardopPoolMinigame.Entities.Game.Table
+namespace StardropPool.Entities.Game.Table
 {
     /// <summary>
-    /// A pool table!
+    /// The pool table: a ring of rail and pocket segments around felt, plus the geometry balls play on.
     /// </summary>
     class Table : Entity
     {
         /// <summary>
-        /// Type of table (specifies a layout).
+        /// Rail, pocket and corner segments are this many minigame units square.
         /// </summary>
-        private TableType _type;
+        public const int SegmentSize = GenericRenderConstants.TileSize * 2;
 
         /// <summary>
-        /// The individual segment entities.
+        /// Felt tiles are this many minigame units square.
         /// </summary>
-        protected IList<IList<IEntity>> _layout;
+        public const int FeltSize = GenericRenderConstants.TileSize;
 
         /// <summary>
-        /// Instantiates a table.
+        /// Segments across the classic table, odd so a side pocket sits in the middle.
         /// </summary>
+        public const int Columns = 11;
+
+        /// <summary>
+        /// Segments down the classic table.
+        /// </summary>
+        public const int Rows = 6;
+
+        /// <summary>
+        /// Layout type.
+        /// </summary>
+        private readonly TableType _type;
+
+        /// <summary>
+        /// Area balls roll within, inside the rails.
+        /// </summary>
+        private readonly MinigameFramework.Structures.Primitives.Rectangle _playfield;
+
+        /// <summary>
+        /// Centers of every pocket.
+        /// </summary>
+        private readonly List<Vector2> _pockets = new List<Vector2>();
+
+        /// <summary>
+        /// Instantiates a <see cref="Table"/>.
+        /// </summary>
+        /// <remarks>
+        /// Every layout currently builds the classic six pocket table.
+        /// </remarks>
+        /// <param name="options">Layout, interaction and transition settings. The anchor is the table's top left.</param>
+        /// <param name="type">Layout type.</param>
         public Table(
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             TableType? type = TableType.Classic
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         )
         {
-            _type = type;
-            _layout = new List<IList<IEntity>>();
+            _type = type ?? TableType.Classic;
+
+            float inset = RenderConstants.Entities.TableSegment.SpaceToBounceableSurface;
+
+            _playfield = new MinigameFramework.Structures.Primitives.Rectangle(
+                new Vector2(_anchor.X + inset, _anchor.Y + inset),
+                Columns * SegmentSize - inset * 2,
+                Rows * SegmentSize - inset * 2
+            );
+
+            BuildSegments();
+            BuildPockets();
         }
 
-        /// <inheritdoc cref="IEntity.GetEntities"/>
-        public override IList<IEntity> GetChildren()
+        /// <summary>
+        /// Default anchor that centers the table horizontally near the bottom of the screen.
+        /// </summary>
+        public static Vector2 GetDefaultAnchor()
         {
-            return _layout.SelectMany(entity => entity).ToList();
+            return new Vector2(
+                (GenericRenderConstants.MinigameScreen.Width - Columns * SegmentSize) / 2f,
+                GenericRenderConstants.MinigameScreen.Height - Rows * SegmentSize - 8f
+            );
         }
 
         /// <inheritdoc cref="IEntity.GetHeight"/>
         public override float GetHeight()
         {
-            return TextureConstants.Ball.Base.White.Height;
+            return Rows * SegmentSize;
         }
 
         /// <inheritdoc cref="IEntity.GetName"/>
         public override string GetName()
         {
-            return $"table-{_key}";
+            return $"table-{_type}-{_key}";
+        }
+
+        /// <summary>
+        /// Area balls roll within, inside the rails.
+        /// </summary>
+        public MinigameFramework.Structures.Primitives.Rectangle GetPlayfield()
+        {
+            return _playfield;
+        }
+
+        /// <summary>
+        /// Centers of every pocket.
+        /// </summary>
+        public IReadOnlyList<Vector2> GetPockets()
+        {
+            return _pockets;
+        }
+
+        /// <summary>
+        /// Where the cue ball starts, a quarter of the way along the playfield.
+        /// </summary>
+        public Vector2 GetHeadSpot()
+        {
+            return new Vector2(
+                _playfield.GetAnchor().X + _playfield.GetWidth() * 0.25f,
+                _playfield.GetCenter().Y
+            );
+        }
+
+        /// <summary>
+        /// Where the front ball of the rack sits, three quarters of the way along the playfield.
+        /// </summary>
+        public Vector2 GetFootSpot()
+        {
+            return new Vector2(
+                _playfield.GetAnchor().X + _playfield.GetWidth() * 0.75f,
+                _playfield.GetCenter().Y
+            );
         }
 
         /// <inheritdoc cref="IEntity.GetWidth"/>
         public override float GetWidth()
         {
-            return TextureConstants.Ball.Base.White.Width;
+            return Columns * SegmentSize;
         }
 
         /// <inheritdoc cref="IEntity.ShouldDrawChildren"/>
@@ -134,6 +153,120 @@ namespace StardopPoolMinigame.Entities.Game.Table
         public override bool ShouldDrawSelf()
         {
             return false;
+        }
+
+        /// <summary>
+        /// Picks the segment for a ring position of the classic layout.
+        /// </summary>
+        /// <param name="row">Row in the ring.</param>
+        /// <param name="column">Column in the ring.</param>
+        private static TableSegmentType GetRingSegment(
+            int row,
+            int column
+        )
+        {
+            bool top = row == 0;
+            bool bottom = row == Rows - 1;
+            bool left = column == 0;
+            bool right = column == Columns - 1;
+            int middle = Columns / 2;
+
+            if (top && left) return TableSegmentType.NorthWestPocket;
+            if (top && right) return TableSegmentType.NorthEastPocket;
+            if (bottom && left) return TableSegmentType.SouthWestPocket;
+            if (bottom && right) return TableSegmentType.SouthEastPocket;
+            if (top && column == middle) return TableSegmentType.NorthPocket;
+            if (bottom && column == middle) return TableSegmentType.SouthPocket;
+            if (top && column == 1) return TableSegmentType.NorthWestEdge;
+            if (top && column == Columns - 2) return TableSegmentType.NorthEastEdge;
+            if (bottom && column == 1) return TableSegmentType.SouthWestEdge;
+            if (bottom && column == Columns - 2) return TableSegmentType.SouthEastEdge;
+            if (top) return TableSegmentType.NorthEdge;
+            if (bottom) return TableSegmentType.SouthEdge;
+            if (left) return TableSegmentType.WestEdge;
+            return TableSegmentType.EastEdge;
+        }
+
+        /// <summary>
+        /// Lays out the rail ring and fills the middle with felt.
+        /// </summary>
+        private void BuildSegments()
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                for (int column = 0; column < Columns; column++)
+                {
+                    bool ring = row == 0 || row == Rows - 1 || column == 0 || column == Columns - 1;
+
+                    if (!ring)
+                    {
+                        continue;
+                    }
+
+                    _children.Add(CreateSegment(
+                        GetRingSegment(row, column),
+                        row,
+                        column,
+                        new Vector2(_anchor.X + column * SegmentSize, _anchor.Y + row * SegmentSize)
+                    ));
+                }
+            }
+
+            int feltColumns = (Columns - 2) * SegmentSize / FeltSize;
+            int feltRows = (Rows - 2) * SegmentSize / FeltSize;
+
+            for (int row = 0; row < feltRows; row++)
+            {
+                for (int column = 0; column < feltColumns; column++)
+                {
+                    _children.Add(CreateSegment(
+                        TableSegmentType.Felt,
+                        row,
+                        column,
+                        new Vector2(_anchor.X + SegmentSize + column * FeltSize, _anchor.Y + SegmentSize + row * FeltSize)
+                    ));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Places pockets at the playfield corners and the middle of the long sides.
+        /// </summary>
+        private void BuildPockets()
+        {
+            Vector2 topLeft = _playfield.GetAnchor();
+            float width = _playfield.GetWidth();
+            float height = _playfield.GetHeight();
+
+            _pockets.Add(topLeft);
+            _pockets.Add(new Vector2(topLeft.X + width / 2f, topLeft.Y));
+            _pockets.Add(new Vector2(topLeft.X + width, topLeft.Y));
+            _pockets.Add(new Vector2(topLeft.X, topLeft.Y + height));
+            _pockets.Add(new Vector2(topLeft.X + width / 2f, topLeft.Y + height));
+            _pockets.Add(new Vector2(topLeft.X + width, topLeft.Y + height));
+        }
+
+        /// <summary>
+        /// Creates a segment pinned to an absolute position.
+        /// </summary>
+        private TableSegment CreateSegment(
+            TableSegmentType type,
+            int row,
+            int column,
+            Vector2 anchor
+        )
+        {
+            return new TableSegment(
+                options: new EntityOptions
+                {
+                    Anchor = anchor,
+                    Position = Position.Absolute,
+                    LayerDepth = _layerDepth,
+                },
+                type: type,
+                row: row,
+                column: column
+            );
         }
     }
 }

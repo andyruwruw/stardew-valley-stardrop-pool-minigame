@@ -23,91 +23,18 @@ namespace MinigameFramework.Entities.UI.Text
         /// </summary>
         protected Rectangle _charBounds;
 
-        /// <summary>
-        /// Scale of the text.
-        /// </summary>
-        protected float _scale;
 
         /// <summary>
         /// Instantiates a single character as an entity.
         /// </summary>
         /// <param name="character">Character to be displayed.</param>
         /// <param name="scale">Scale of the character.</param>
-        /// <param name="anchor"><see cref="Entity">Entity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         public Character(
             char character,
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             float? scale = 1f
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         )
         {
             _character = character;
@@ -135,13 +62,13 @@ namespace MinigameFramework.Entities.UI.Text
         }
 
         /// <inheritdoc cref="IEntity.HandleHover"/>
-		public override void HandleHover()
+        public override void HandleHover()
         {
             _isHovered = true;
         }
 
         /// <inheritdoc cref="IEntity.HandleHover"/>
-		public override void HandleUnhover()
+        public override void HandleUnhover()
         {
             _isHovered = false;
         }
@@ -174,19 +101,19 @@ namespace MinigameFramework.Entities.UI.Text
             return Color.White;
         }
 
-        /// <inheritdoc cref="Entity.GetRawDestination"/>
-        protected override Vector2 GetRawDestination()
+        /// <inheritdoc cref="Entity.FilterDestination"/>
+        protected override Vector2 FilterDestination(Vector2 destination)
         {
-            Vector2 destination = base.GetRawDestination();
+            Vector2 filtered = base.FilterDestination(destination);
 
             return new Vector2(
-                destination.X,
-                destination.Y + (GenericRenderConstants.Font.YOffset * RenderHelpers.TileScale())
+                filtered.X,
+                filtered.Y + GenericRenderConstants.Font.YOffset
             );
         }
 
-        /// <inheritdoc cref="Entity.GetRawSource"/>
-        protected override Microsoft.Xna.Framework.Rectangle GetRawSource()
+        /// <inheritdoc cref="Entity.GetSource"/>
+        protected override Microsoft.Xna.Framework.Rectangle GetSource(Microsoft.Xna.Framework.Rectangle? overrideSource = null)
         {
             return _charBounds;
         }

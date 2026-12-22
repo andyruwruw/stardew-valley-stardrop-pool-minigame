@@ -1,46 +1,42 @@
+using Microsoft.Xna.Framework;
+using MinigameFramework.Constants;
 using MinigameFramework.Entities;
-using MinigameFramework.Enums;
-using MinigameFramework.Scenes;
+using MinigameFramework.Entities.UI.Portraits;
 using MinigameFramework.Utilities;
-using StardopPoolMinigame.Constants;
-using StardopPoolMinigame.Enums;
+using StardropPool.Constants;
+using StardropPool.Data;
 
-namespace StardopPoolMinigame.Scenes
+namespace StardropPool.Scenes
 {
     /// <summary>
-    /// Setting up your game.
+    /// Pick who to challenge. Opponents unlock in order, each by beating the one before.
     /// </summary>
-    class GameSetupScene : Scene
+    class GameSetupScene : PoolScene
     {
         /// <summary>
-        /// The type of opponent.
+        /// Top of the first opponent button.
         /// </summary>
-        protected OpponentType _opponentType;
+        public const float FirstButtonTop = 40f;
 
         /// <summary>
-		/// Selected opponent.
-		/// </summary>
-		protected DisplayableNPC _npc;
+        /// Top of the row of opponent portraits.
+        /// </summary>
+        public const float PortraitTop = 124f;
 
         /// <summary>
-        /// The type of table.
+        /// Draw scale of the opponent portraits.
         /// </summary>
-        protected TableType _tableType;
+        public const float PortraitScale = 0.75f;
 
         /// <summary>
-        /// Ruleset to use.
+        /// Space between opponent portraits.
         /// </summary>
-        protected GameRules _rules;
-        
+        public const float PortraitGap = 12f;
+
         /// <summary>
-        /// Additional game modifiers.
+        /// Instantiates a new <see cref="GameSetupScene"/>.
         /// </summary>
-        protected IList<GameModifiers> _modifiers;
-        
-        /// <summary>
-        /// Instantiates a <see cref="GameSetupScene"/>.
-        /// </summary>
-        public GameSetupScene(bool multiplayer = false) : base()
+        public GameSetupScene() : base()
         {
             Sounds.PlayMusic(SoundConstants.GameTheme);
         }
@@ -54,7 +50,62 @@ namespace StardopPoolMinigame.Scenes
         /// <inheritdoc cref="Scene.InitializeEntities"/>
         protected override IList<IEntity> InitializeEntities()
         {
-            return new List<IEntity>();
+            List<IEntity> entities = new List<IEntity>
+            {
+                CreateCenteredText(
+                    "title",
+                    Translations.GetTranslation("menu.title.character-select"),
+                    16f
+                ),
+            };
+            float portraitSize = GenericTextureConstants.Portrait.Size * PortraitScale;
+            float rowWidth = OpponentProfile.All.Count * portraitSize + (OpponentProfile.All.Count - 1) * PortraitGap;
+            float rowLeft = (GenericRenderConstants.MinigameScreen.Width - rowWidth) / 2f;
+
+            for (int index = 0; index < OpponentProfile.All.Count; index++)
+            {
+                OpponentProfile opponent = OpponentProfile.All[index];
+                bool unlocked = opponent.IsUnlocked();
+
+                entities.Add(CreateMenuButton(
+                    $"opponent-{opponent.TranslationPrefix}",
+                    unlocked ? opponent.Name : Translations.GetTranslation("menu.opponent.locked"),
+                    index + 1,
+                    FirstButtonTop + index * ButtonSpacing,
+                    index,
+                    (sender, key) => Challenge(opponent)
+                ));
+
+                entities.Add(new Portrait(
+                    opponent.Npc,
+                    options: new EntityOptions
+                    {
+                        Key = $"portrait-{opponent.TranslationPrefix}",
+                        Anchor = new Vector2(rowLeft + index * (portraitSize + PortraitGap), PortraitTop),
+                        LayerDepth = 0.0030f,
+                    },
+                    scale: PortraitScale,
+                    isSilhouette: !unlocked
+                ));
+            }
+
+            entities.Add(CreateBackButton());
+
+            return entities;
+        }
+
+        /// <summary>
+        /// Starts a game against an opponent, or refuses if they are still locked.
+        /// </summary>
+        private void Challenge(OpponentProfile opponent)
+        {
+            if (!opponent.IsUnlocked())
+            {
+                Sounds.PlaySound(SoundConstants.Scratch);
+                return;
+            }
+
+            GoTo(new DialogueScene(new GameSettings(opponent)));
         }
     }
 }

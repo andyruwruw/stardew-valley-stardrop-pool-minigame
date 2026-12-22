@@ -1,138 +1,110 @@
-﻿using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using MinigameFramework.Entities;
-using MinigameFramework.Enums;
-using MinigameFramework.Render.Filters;
-using StardopPoolMinigame.Constants;
-using StardopPoolMinigame.Enums;
-using StardopPoolMinigame.Render;
+using StardropPool.Enums;
+using StardropPool.Render;
 
-namespace StardopPoolMinigame.Entities.Game.Table
+namespace StardropPool.Entities.Game.Table
 {
+    /// <summary>
+    /// One tile of a <see cref="Table"/>: felt, an edge, a corner or a pocket.
+    /// </summary>
     class TableSegment : Entity
     {
         /// <summary>
-        /// Type of table (specifies a layout).
+        /// Layer depth added to the front half so rails sit above balls.
+        /// </summary>
+        public const float FrontLayerOffset = 0.004f;
+
+        /// <summary>
+        /// Kind of segment.
         /// </summary>
         protected TableSegmentType _type;
 
         /// <summary>
         /// Row position in table.
         /// </summary>
-        protected int _row;
+        protected int _rowIndex;
 
         /// <summary>
         /// Column position in table.
         /// </summary>
-        protected int _column;
+        protected int _columnIndex;
 
         /// <summary>
-        /// Instantiates a table segment.
+        /// Instantiates a <see cref="TableSegment"/>.
         /// </summary>
+        /// <param name="options">Layout, interaction and transition settings.</param>
+        /// <param name="type">Kind of segment.</param>
+        /// <param name="row">Row position in table.</param>
+        /// <param name="column">Column position in table.</param>
         public TableSegment(
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             TableSegmentType? type = TableSegmentType.Felt,
             int row = 0,
             int column = 0
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         )
         {
-            _type = type;
-            _row = row;
-            _column = column;
+            _type = type ?? TableSegmentType.Felt;
+            _rowIndex = row;
+            _columnIndex = column;
         }
 
         /// <inheritdoc cref="IEntity.GetHeight"/>
         public override float GetHeight()
         {
-            return TextureConstants.Table.Felt.Height;
+            return Textures.GetTableSegmentBackFromType(_type).Height;
         }
 
         /// <inheritdoc cref="IEntity.GetName"/>
         public override string GetName()
         {
-            return $"table-segment-{_row}-{_column}-{_type}-{_key}";
+            return $"table-segment-{_rowIndex}-{_columnIndex}-{_type}-{_key}";
         }
 
         /// <inheritdoc cref="IEntity.GetWidth"/>
         public override float GetWidth()
         {
-            return TextureConstants.Table.Felt.Width;
+            return Textures.GetTableSegmentBackFromType(_type).Width;
         }
 
-        /// <inheritdoc cref="EntityPhysics.Update"/>
-		public override void Update(GameTime time)
+        /// <inheritdoc cref="Entity.DrawSelf"/>
+        protected override void DrawSelf(
+            SpriteBatch batch,
+            Vector2 destination,
+            Rectangle source,
+            Color color,
+            float rotation,
+            Vector2 origin,
+            float scale,
+            SpriteEffects effects,
+            float layerDepth
+        )
         {
-            base.Update(time);
+            base.DrawSelf(batch, destination, source, color, rotation, origin, scale, effects, layerDepth);
+
+            if (_type == TableSegmentType.Felt || _type == TableSegmentType.Empty)
+            {
+                return;
+            }
+
+            base.DrawSelf(
+                batch,
+                destination,
+                Textures.GetTableSegmentFrontFromType(_type),
+                color,
+                rotation,
+                origin,
+                scale,
+                effects,
+                layerDepth + FrontLayerOffset
+            );
         }
 
-        /// <inheritdoc cref="Entity.GetRawSource"/>
-        protected override Microsoft.Xna.Framework.Rectangle GetRawSource()
+        /// <inheritdoc cref="Entity.GetSource"/>
+        protected override Rectangle GetSource(Rectangle? overrideSource = null)
         {
             return Textures.GetTableSegmentBackFromType(_type);
         }

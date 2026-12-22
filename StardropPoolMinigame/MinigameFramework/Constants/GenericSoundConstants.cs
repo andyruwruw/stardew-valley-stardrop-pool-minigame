@@ -1,17 +1,17 @@
 ﻿namespace MinigameFramework.Constants
 {
-    class GenericSoundConstants
+    static class GenericSoundConstants
     {
-        public static string ButtonClick = "smallSelect";
+        public const string ButtonClick = "smallSelect";
 
-        public static string ButtonHover = "shiny4";
+        public const string ButtonHover = "shiny4";
 
-        public static string DialogNext = "dialogueCharacter";
+        public const string DialogNext = "dialogueCharacter";
 
-        public static string DialogStart = "dialogueCharacter";
+        public const string DialogStart = "dialogueCharacter";
 
-        public static string Cancel = "cancel";
+        public const string Cancel = "cancel";
 
-        public static string SubmitClick = "FishHit";
+        public const string SubmitClick = "FishHit";
     }
 }

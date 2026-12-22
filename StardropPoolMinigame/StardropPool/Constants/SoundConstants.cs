@@ -1,4 +1,4 @@
-﻿namespace StardopPoolMinigame.Constants
+﻿namespace StardropPool.Constants
 {
     /// <summary>
     /// Sound constants.
@@ -8,71 +8,71 @@
         /// <summary>
         /// Sound ID for changing cue angle.
         /// </summary>
-        public static string CueLockAngle = "give_gift";
+        public const string CueLockAngle = "give_gift";
 
         /// <summary>
         /// Sound ID for cue at full power.
         /// </summary>
-        public static string CueFullCharge = "furnace";
+        public const string CueFullCharge = "furnace";
 
         /// <summary>
         /// Sound ID for locking in the cue's power.
         /// </summary>
-        public static string CueLockPower = "FishHit";
+        public const string CueLockPower = "FishHit";
 
         /// <summary>
         /// Sound ID for the cue striking.
         /// </summary>
-        public static string CueStrike = "thudStep";
+        public const string CueStrike = "thudStep";
 
         /// <summary>
         /// Sound ID for balls bouncing.
         /// </summary>
-        public static string BallBounce = "thudStep";
+        public const string BallBounce = "thudStep";
 
         /// <summary>
         /// Sound ID for balls colliding.
         /// </summary>
-        public static string BallsColliding = "stoneStep";
+        public const string BallsColliding = "stoneStep";
 
         /// <summary>
         /// Sound ID for ball pocketed.
         /// </summary>
-        public static string BallPocketed = "coin";
+        public const string BallPocketed = "coin";
 
         /// <summary>
         /// Sound ID for scratch game event.
         /// </summary>
-        public static string Scratch = "cancel";
+        public const string Scratch = "cancel";
 
         /// <summary>
         /// Sound ID for victory game event. Alternative - newRecord.
         /// </summary>
-        public static string Victory = "getNewSpecialItem";
+        public const string Victory = "getNewSpecialItem";
 
         /// <summary>
         /// Sound ID for game song.
         /// </summary>
-        public static string GameTheme = "movieTheater";
+        public const string GameTheme = "movieTheater";
 
         /// <summary>
         /// Sound ID for Sam theme song.
         /// </summary>
-        public static string SamTheme = "ragtime";
+        public const string SamTheme = "ragtime";
 
         /// <summary>
         /// Sound ID for Sebastian theme song.
         /// </summary>
-        public static string SebastianTheme = "crane_game";
+        public const string SebastianTheme = "crane_game";
 
         /// <summary>
         /// Sound ID for Abigail theme song.
         /// </summary>
-        public static string AbigailTheme = "cowboy_boss";
+        public const string AbigailTheme = "cowboy_boss";
 
         /// <summary>
         /// Sound ID for Gus theme song.
         /// </summary>
-        public static string GusTheme = "PIRATE_THEME";
+        public const string GusTheme = "PIRATE_THEME";
     }
 }

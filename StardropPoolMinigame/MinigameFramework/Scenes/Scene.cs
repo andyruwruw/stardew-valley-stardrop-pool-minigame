@@ -14,19 +14,14 @@ namespace MinigameFramework.Scenes
     abstract class Scene : IScene
     {
         /// <summary>
-        /// Whether a new scene is ready.
-        /// </summary>
-        protected bool _hasNewScene = false;
-
-        /// <summary>
         /// New scene to replace 
         /// </summary>
         protected IScene? _newScene = null;
 
         /// <summary>
-        /// Main section entity.
+        /// Whether <see cref="Initialize"/> has run.
         /// </summary>
-        protected Section? _section = null;
+        protected bool _initialized = false;
 
         /// <summary>
         /// Dictionary of <see cref="Scene">Scene's</see> <see cref="IEntity">IEntities</see>
@@ -53,13 +48,23 @@ namespace MinigameFramework.Scenes
         /// </summary>
         public Scene()
         {
-            // Create container section.
-            _section = new Section(
-                parent: null,
-                key: GetKey(),
-                children: InitializeEntities(),
-                layerDepth: 0.0010f
-            );
+        }
+
+        /// <inheritdoc cref="IScene.Initialize"/>
+        public void Initialize()
+        {
+            if (_initialized)
+            {
+                return;
+            }
+
+            _initialized = true;
+
+            foreach (IEntity entity in InitializeEntities())
+            {
+                AddEntity(entity);
+            }
+
             InitializeStaticEntities();
         }
 
@@ -69,7 +74,7 @@ namespace MinigameFramework.Scenes
         /// <inheritdoc cref="IScene.HasNewScene"/>
         public bool HasNewScene()
         {
-            return _hasNewScene;
+            return _newScene != null;
         }
 
         /// <inheritdoc cref="IScene.GetNewScene"/>
@@ -98,9 +103,9 @@ namespace MinigameFramework.Scenes
                 entity.Draw(batch);
             }
 
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values)
             {
-                _section.Draw(batch);
+                entity.Draw(batch);
             }
         }
 
@@ -109,9 +114,9 @@ namespace MinigameFramework.Scenes
             int x,
             int y
         ) {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateClick();
+                entity.UpdateClick();
             }
         }
 
@@ -120,27 +125,27 @@ namespace MinigameFramework.Scenes
             int x,
             int y
         ) {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateRightClick();
+                entity.UpdateRightClick();
             }
         }
 
         /// <inheritdoc cref="IScene.HandleKeyPress"/>
         public virtual void HandleKeyPress(Keys key)
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateKeyPress(key);
+                entity.UpdateKeyPress(key);
             }
         }
 
         /// <inheritdoc cref="IScene.HandleKeyReleased"/>
         public virtual void HandleKeyReleased(Keys key)
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateKeyReleased(key);
+                entity.UpdateKeyReleased(key);
             }
         }
 
@@ -150,9 +155,9 @@ namespace MinigameFramework.Scenes
             int y
         )
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.HandleClickHeld();
+                entity.UpdateClickHeld();
             }
         }
 
@@ -162,9 +167,9 @@ namespace MinigameFramework.Scenes
             int y
         )
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.HandleRightClickHeld();
+                entity.UpdateRightClickHeld();
             }
         }
 
@@ -174,9 +179,9 @@ namespace MinigameFramework.Scenes
             int y
         )
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateClickReleased();
+                entity.UpdateClickReleased();
             }
         }
 
@@ -186,10 +191,15 @@ namespace MinigameFramework.Scenes
             int y
         )
         {
-            if (_section != null)
+            foreach (IEntity entity in _entities.Values.ToList())
             {
-                _section.UpdateRightClickReleased();
+                entity.UpdateRightClickReleased();
             }
+        }
+
+        /// <inheritdoc cref="IScene.HandleQuit"/>
+        public virtual void HandleQuit()
+        {
         }
 
         /// <inheritdoc cref="IScene.GetTransitionState"/>
@@ -206,7 +216,7 @@ namespace MinigameFramework.Scenes
             {
                 foreach (IEntity entity in _entities.Values)
                 {
-                    entity.SetTransitionState(TransitionState.Entering, true);
+                    entity.SetTransitionState(state, true);
                 }
             }
         }
@@ -229,16 +239,16 @@ namespace MinigameFramework.Scenes
             // Background
             _staticEntities.Add(new Solid(
                 GenericTextureConstants.Color.Solid.Background,
-                new Vector2(
-                    0,
-                    0
-                ),
-                GenericRenderConstants.MinigameScreen.Width,
-                GenericRenderConstants.MinigameScreen.Height,
-                0.0000f,
-                Origin.TopLeft,
-                null,
-                null
+                options: new EntityOptions
+                {
+                    Anchor = new Vector2(
+                        0,
+                        0
+                    ),
+                    Width = GenericRenderConstants.MinigameScreen.Width,
+                    Height = GenericRenderConstants.MinigameScreen.Height,
+                    LayerDepth = 0.0000f,
+                }
             ));
 
             // Foreground
@@ -246,57 +256,66 @@ namespace MinigameFramework.Scenes
             {
                 _staticEntities.Add(new Solid(
                     Color.Black,
-                    RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
-                        0,
-                        0
-                    )),
-                    RenderHelpers.AdjustedScreen.Margin.Width() / RenderHelpers.TileScale(),
-                    RenderHelpers.Viewport.Height() / RenderHelpers.TileScale(),
-                    0.9000f,
-                    Origin.TopLeft,
-                    null,
-                    null
+                    options: new EntityOptions
+                    {
+                        Anchor = RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
+                            0,
+                            0
+                        )),
+                        Width = RenderHelpers.AdjustedScreen.Margin.Width() / RenderHelpers.TileScale(),
+                        Height = RenderHelpers.Viewport.Height() / RenderHelpers.TileScale(),
+                        LayerDepth = 0.9000f,
+                    }
                 ));
                 _staticEntities.Add(new Solid(
                     Color.Black,
-                    RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
-                        RenderHelpers.AdjustedScreen.Margin.Width() + RenderHelpers.AdjustedScreen.Width(),
-                        0
-                    )),
-                    RenderHelpers.AdjustedScreen.Margin.Width() / RenderHelpers.TileScale(),
-                    RenderHelpers.Viewport.Height() / RenderHelpers.TileScale(),
-                    0.9000f,
-                    Origin.TopLeft,
-                    null,
-                    null
+                    options: new EntityOptions
+                    {
+                        Anchor = RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
+                            RenderHelpers.AdjustedScreen.Margin.Width() + RenderHelpers.AdjustedScreen.Width(),
+                            0
+                        )),
+                        Width = RenderHelpers.AdjustedScreen.Margin.Width() / RenderHelpers.TileScale(),
+                        Height = RenderHelpers.Viewport.Height() / RenderHelpers.TileScale(),
+                        LayerDepth = 0.9000f,
+                    }
                 ));
                 _staticEntities.Add(new Solid(
                     Color.Black,
-                    RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
-                        RenderHelpers.AdjustedScreen.Margin.Width(),
-                        0
-                    )),
-                    RenderHelpers.AdjustedScreen.Width() / RenderHelpers.TileScale(),
-                    RenderHelpers.AdjustedScreen.Margin.Height() / RenderHelpers.TileScale(),
-                    0.9000f,
-                    Origin.TopLeft,
-                    null,
-                    null
+                    options: new EntityOptions
+                    {
+                        Anchor = RenderHelpers.ConvertRawToAdjustedScreen(new Vector2(
+                            RenderHelpers.AdjustedScreen.Margin.Width(),
+                            0
+                        )),
+                        Width = RenderHelpers.AdjustedScreen.Width() / RenderHelpers.TileScale(),
+                        Height = RenderHelpers.AdjustedScreen.Margin.Height() / RenderHelpers.TileScale(),
+                        LayerDepth = 0.9000f,
+                    }
                 ));
                 _staticEntities.Add(new Solid(
                     Color.Black,
-                    new Vector2(
-                        0,
-                        GenericRenderConstants.MinigameScreen.Height
-                    ),
-                    RenderHelpers.AdjustedScreen.Width() / RenderHelpers.TileScale(),
-                    RenderHelpers.AdjustedScreen.Margin.Height() / RenderHelpers.TileScale(),
-                    0.9000f,
-                    Origin.TopLeft,
-                    null,
-                    null
+                    options: new EntityOptions
+                    {
+                        Anchor = new Vector2(
+                            0,
+                            GenericRenderConstants.MinigameScreen.Height
+                        ),
+                        Width = RenderHelpers.AdjustedScreen.Width() / RenderHelpers.TileScale(),
+                        Height = RenderHelpers.AdjustedScreen.Margin.Height() / RenderHelpers.TileScale(),
+                        LayerDepth = 0.9000f,
+                    }
                 ));
             }
+        }
+
+        /// <summary>
+        /// Registers an entity with the scene under its key.
+        /// </summary>
+        /// <param name="entity">Entity to add.</param>
+        protected void AddEntity(IEntity entity)
+        {
+            _entities[entity.GetKey()] = entity;
         }
 
         /// <summary>
@@ -320,13 +339,13 @@ namespace MinigameFramework.Scenes
                 // Check if entities are finished transitioning
                 if (_transitionState == TransitionState.Entering
                     && entity.GetEnteringTransition() != null
-                    && !((Transition)entity.GetEnteringTransition()).IsFinished())
+                    && !entity.GetEnteringTransition()!.IsFinished())
                 {
                     updateTransition = false;
                 }
                 if (_transitionState == TransitionState.Exiting
                     && entity.GetExitingTransition() != null
-                    && !((Transition)entity.GetExitingTransition()).IsFinished())
+                    && !entity.GetExitingTransition()!.IsFinished())
                 {
                     updateTransition = false;
                 }

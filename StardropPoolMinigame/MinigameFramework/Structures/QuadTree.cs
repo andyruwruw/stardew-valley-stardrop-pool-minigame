@@ -119,10 +119,10 @@ namespace MinigameFramework.Structures
             }
 
             // Add point to children.
-            return (_northEast != null ? _northEast.Insert(entity) : false
-                || _northWest != null ? _northWest.Insert(entity) : false
-                || _southEast != null ? _southEast.Insert(entity) : false
-                || _southWest != null ? _southWest.Insert(entity) : false);
+            return _northEast!.Insert(entity)
+                || _northWest!.Insert(entity)
+                || _southEast!.Insert(entity)
+                || _southWest!.Insert(entity);
         }
 
         /// <summary>
@@ -267,15 +267,27 @@ namespace MinigameFramework.Structures
                 false
             );
 
+            List<IEntity> remaining = new List<IEntity>();
+
             foreach (IEntity entity in _items)
             {
-                bool added = _northEast != null ? _northEast.Insert(entity) : false
-                    || _northWest != null ? _northWest.Insert(entity) : false
-                    || _southEast != null ? _southEast.Insert(entity) : false
-                    || _southWest != null ? _southWest.Insert(entity) : false;
+                bool added = _northEast.Insert(entity)
+                    || _northWest.Insert(entity)
+                    || _southEast.Insert(entity)
+                    || _southWest.Insert(entity);
+
+                if (!added)
+                {
+                    remaining.Add(entity);
+                }
             }
 
             _items.Clear();
+
+            foreach (IEntity entity in remaining)
+            {
+                _items.Add(entity);
+            }
 
             _subdivided = true;
         }

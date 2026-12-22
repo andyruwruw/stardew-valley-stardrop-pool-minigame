@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using StardewValley;
 using MinigameFramework.Enums;
+using MinigameFramework.Helpers;
 using MinigameFramework.Controls;
 using MinigameFramework.Render.Filters;
 using MinigameFramework.Render.Filters.Transitions;
@@ -90,6 +91,16 @@ namespace MinigameFramework.Entities
         protected bool _fixed = false;
 
         /// <summary>
+        /// Reused buffer for the filters active this frame.
+        /// </summary>
+        private readonly List<IFilter> _activeFilters = new List<IFilter>();
+
+        /// <summary>
+        /// Reused boundary, refreshed on each <see cref="GetBoundary"/> call.
+        /// </summary>
+        private readonly Structures.Primitives.Rectangle _boundary = new Structures.Primitives.Rectangle(Vector2.Zero, 0f, 0f);
+
+        /// <summary>
         /// Gap between children.
         /// </summary>
         protected float _gap = 0f;
@@ -100,14 +111,14 @@ namespace MinigameFramework.Entities
         protected IList<IEntity> _children;
 
         /// <summary>
-		/// <see cref="IEntity">IEntity's</see> entering <see cref="Transition"/>.
-		/// </summary>
-		protected IFilter? _enteringTransition;
+        /// <see cref="IEntity">IEntity's</see> entering <see cref="Transition"/>.
+        /// </summary>
+        protected ITransition? _enteringTransition;
 
         /// <summary>
         /// <see cref="IEntity">IEntity's</see> exiting <see cref="Transition"/>.
         /// </summary>
-        protected IFilter? _exitingTransition;
+        protected ITransition? _exitingTransition;
 
         /// <summary>
         /// <see cref="IEntity">IEntity's</see> perminant <see cref="IFilter">IFilters</see>.
@@ -131,14 +142,14 @@ namespace MinigameFramework.Entities
         protected bool _isInteractable = false;
 
         /// <summary>
-		/// Whether the <see cref="Entity"/> is being hovered by the cursor.
-		/// </summary>
-		protected bool _isHovered = false;
+        /// Whether the <see cref="Entity"/> is being hovered by the cursor.
+        /// </summary>
+        protected bool _isHovered = false;
 
         /// <summary>
-		/// Whether the <see cref="Entity"/> is being clicked.
-		/// </summary>
-		protected bool _isSelected = false;
+        /// Whether the <see cref="Entity"/> is being clicked.
+        /// </summary>
+        protected bool _isSelected = false;
 
         /// <summary>
         /// <see cref="IEntity">IEntity's</see> unique identifier.
@@ -146,9 +157,9 @@ namespace MinigameFramework.Entities
         protected string _key;
 
         /// <summary>
-		/// <see cref="IEntity">IEntity's</see> layer depth for rendering.
-		/// </summary>
-		protected float _layerDepth;
+        /// <see cref="IEntity">IEntity's</see> layer depth for rendering.
+        /// </summary>
+        protected float _layerDepth;
 
         /// <summary>
         /// <see cref="Entity">Entity's</see> bottom margin.
@@ -245,9 +256,9 @@ namespace MinigameFramework.Entities
         protected float _scale = 0f;
 
         /// <summary>
-		/// <see cref="IEntity">IEntity's</see> current <see cref="TransitionState"/>.
-		/// </summary>
-		protected TransitionState _transitionState;
+        /// <see cref="IEntity">IEntity's</see> current <see cref="TransitionState"/>.
+        /// </summary>
+        protected TransitionState _transitionState;
 
         /// <summary>
         /// Percentage of parent to occupy.
@@ -256,79 +267,47 @@ namespace MinigameFramework.Entities
         protected float _width = -1f;
 
         /// <summary>
-		/// <para>Instantiates an <see cref="Entity"/>.</para>
-		/// </summary>
-		public Entity(
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = false,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f
-        ) {
-            _parent = parent ?? null;
-            _key = key ?? Guid.NewGuid().ToString();
-            _anchor = anchor ?? Vector2.Zero;
-            _position = position ?? Position.Relative;
-            _children = children ?? new List<IEntity>();
-            _layerDepth = layerDepth ?? 0.001f;
-            _isHoverable = isHoverable ?? false;
-            _isInteractable = isInteractable ?? false;
-            _enteringTransition = enteringTransition;
-            _exitingTransition = exitingTransition;
-            _row = isRow ?? false;
-            _centerContent = centerContent ?? false;
-            _center = center ?? false;
-            _scroll = contentOffset ?? Vector2.Zero;
-            _fixed = fixedPosition ?? false;
-            _gap = gap ?? 0f;
-            _height = height ?? 1f;
-            _marginBottom = marginBottom ?? margin ?? 0f;
-            _marginLeft = marginLeft ?? margin ?? 0f;
-            _marginRight = marginRight ?? margin ?? 0f;
-            _marginTop = marginTop ?? margin ?? 0f;
-            _maxHeight = maxHeight ?? -1f;
-            _maxWidth = maxWidth ?? -1f;
-            _minHeight = minHeight ?? -1f;
-            _minWidth = minWidth ?? -1f;
-            _overflow = overflow ?? false;
-            _paddingBottom = paddingBottom ?? padding ?? 0f;
-            _paddingLeft = paddingLeft ?? padding ?? 0f;
-            _paddingRight = paddingRight ?? padding ?? 0f;
-            _paddingTop = paddingTop ?? padding ?? 0f;
-            _width = width ?? 1f;
+        /// <para>Instantiates an <see cref="Entity"/>.</para>
+        /// </summary>
+        /// <param name="options">Layout, interaction and transition settings.</param>
+        public Entity(EntityOptions? options = null)
+        {
+            EntityOptions resolved = options ?? new EntityOptions();
+
+            _parent = resolved.Parent;
+            _key = resolved.Key ?? Guid.NewGuid().ToString();
+            _anchor = resolved.Anchor ?? Vector2.Zero;
+            _position = resolved.Position ?? Position.Relative;
+            _children = resolved.Children ?? new List<IEntity>();
+            _layerDepth = resolved.LayerDepth ?? 0.001f;
+            _isHoverable = resolved.IsHoverable ?? false;
+            _isInteractable = resolved.IsInteractable ?? false;
+            _enteringTransition = resolved.EnteringTransition;
+            _exitingTransition = resolved.ExitingTransition;
+            _row = resolved.IsRow ?? false;
+            _centerContent = resolved.CenterContent ?? false;
+            _center = resolved.Center ?? false;
+            _scroll = resolved.ContentOffset ?? Vector2.Zero;
+            _fixed = resolved.FixedPosition ?? false;
+            _gap = resolved.Gap ?? 0f;
+            _height = resolved.Height ?? -1f;
+            _marginBottom = resolved.MarginBottom ?? resolved.Margin ?? 0f;
+            _marginLeft = resolved.MarginLeft ?? resolved.Margin ?? 0f;
+            _marginRight = resolved.MarginRight ?? resolved.Margin ?? 0f;
+            _marginTop = resolved.MarginTop ?? resolved.Margin ?? 0f;
+            _maxHeight = resolved.MaxHeight ?? -1f;
+            _maxWidth = resolved.MaxWidth ?? -1f;
+            _minHeight = resolved.MinHeight ?? -1f;
+            _minWidth = resolved.MinWidth ?? -1f;
+            _overflow = resolved.Overflow ?? false;
+            _paddingBottom = resolved.PaddingBottom ?? resolved.Padding ?? 0f;
+            _paddingLeft = resolved.PaddingLeft ?? resolved.Padding ?? 0f;
+            _paddingRight = resolved.PaddingRight ?? resolved.Padding ?? 0f;
+            _paddingTop = resolved.PaddingTop ?? resolved.Padding ?? 0f;
+            _width = resolved.Width ?? -1f;
 
             InitializeFilters();
             InitializeTransitionState();
-
-            HandleChildUpdate();
         }
 
         /// <inheritdoc cref="IEntity.AddOnClickHandler"/>
@@ -410,83 +389,87 @@ namespace MinigameFramework.Entities
             float? layerDepth = null
         )
         {
-            // Resolve offset, set to zero if unknown.
-            // This offset represents our displacement from the parent's anchor.
-            // Not this is not true coordinates of where to draw.
-            Vector2 resolvedOffset = offset != null ? (Vector2)offset : Vector2.Zero;
+            // Entities in the flow are placed by their parent. Absolute ones keep their own anchor and
+            // treat the offset as a translation, so a parent's slide still carries them along.
+            Vector2 translation = Vector2.Zero;
 
-            // Set our own anchor to the parent's anchor if fixed.
-            // Nested ternary... I know. Outside just ensures our parent exists.
-            _anchor = _parent != null ? IsFixed() ? _parent.GetAnchor() : Vector2.Add(
-                _parent.GetAnchor(),
-                resolvedOffset
-            ) : Vector2.Zero;
+            if (offset != null)
+            {
+                if (GetPosition() == Position.Absolute)
+                {
+                    translation = (Vector2)offset;
+                }
+                else if ((Vector2)offset != _anchor)
+                {
+                    SetAnchor((Vector2)offset);
+                }
+            }
 
-            // If we are not visible, return no displacement.
             if (!ShouldDraw())
             {
                 return Vector2.Zero;
             }
 
-            // Scale effects children offset.
-            // Typically only one element will be scaled, meaning all others
-            // are passing it down or returning 1f.
-            // Ignoring scale for now...the width and center of our sections
-            // isn't a guaranteed value at first draw.
-            // float resolvedScale = FilterScale(scale ?? 1f);
+            Vector2 contentOffset = GetContentOffset() + translation;
+            Vector2 filteredContentOffset = FilterDestination(contentOffset);
+            Color resolvedColor = FilterColor(color ?? Color.White);
+            float resolvedRotation = FilterRotation(rotation ?? 0f);
+            Vector2 resolvedOrigin = FilterOrigin(origin ?? Vector2.Zero);
+            float resolvedScale = FilterScale(scale ?? 1f);
+            SpriteEffects resolvedEffects = FilterEffects(effects ?? SpriteEffects.None);
+            float resolvedLayerDepth = layerDepth ?? _layerDepth;
 
-            // Figure out where we can draw content given margins.
-            Vector2 contentOffset = GetContentOffset(resolvedOffset);
-
-            // Check if we should draw children.
             if (ShouldDrawChildren())
             {
-                // Apply padding and figure out offset.
-                Vector2 childrenOffset = GetChildrenOffset(
-                    resolvedOffset,
-                    contentOffset
-                );
-                
-                // Run through children adding their displacement.
+                Vector2 childrenOrigin = GetChildrenOffset(contentOffset);
+                Vector2 cursor = childrenOrigin;
+                Vector2 childTranslation = translation + (filteredContentOffset - contentOffset);
+
+                // Children receive values already run through this entity's filters, then apply their own,
+                // so a parent's transition carries its children along.
                 foreach (IEntity entity in GetChildren())
                 {
-                    // Draw a child.
+                    bool inFlow = !entity.IsFixed() && entity.GetPosition() == Position.Relative;
+
                     Vector2 displacement = entity.Draw(
                         batch,
-                        FilterDestination(childrenOffset),
-                        FilterColor(color ?? Color.White),
-                        FilterRotation(rotation ?? 0f),
-                        FilterOrigin(origin ?? Vector2.Zero),
-                        FilterScale(scale ?? 1f),
-                        FilterEffects(effects ?? SpriteEffects.None),
-                        FilterLayerDepth(layerDepth + 0.002f ?? 0f)
+                        entity.GetPosition() == Position.Absolute
+                            ? childTranslation
+                            : FilterDestination(inFlow ? cursor : childrenOrigin),
+                        resolvedColor,
+                        resolvedRotation,
+                        resolvedOrigin,
+                        resolvedScale,
+                        resolvedEffects,
+                        FilterLayerDepth(resolvedLayerDepth + 0.002f)
                     );
-                    
-                    // Add their width or height to the offset.
-                    if (!entity.IsFixed()) {
+
+                    if (inFlow)
+                    {
                         if (IsRow())
                         {
-                            childrenOffset.X += displacement.X + _gap;
+                            cursor.X += displacement.X + _gap;
                         }
                         else
                         {
-                            childrenOffset.Y += displacement.Y + _gap;
+                            cursor.Y += displacement.Y + _gap;
                         }
                     }
                 }
             }
 
-            if (ShouldDrawSelf()) {
+            if (ShouldDrawSelf())
+            {
                 DrawSelf(
                     batch,
-                    FilterDestination(contentOffset),
+                    RenderHelpers.ConvertAdjustedScreenToRaw(filteredContentOffset),
                     FilterSource(GetSource()),
-                    FilterColor(color ?? Color.White),
-                    FilterRotation(rotation ?? 0f),
-                    FilterOrigin(origin ?? Vector2.Zero),
-                    FilterScale(scale ?? 1f),
-                    FilterEffects(effects ?? SpriteEffects.None),
-                    FilterLayerDepth(layerDepth + 0.001f ?? 0f)
+                    MultiplyColors(resolvedColor, GetRawColor()),
+                    resolvedRotation,
+                    resolvedOrigin,
+                    resolvedScale * (_scale > 0f ? _scale : 1f) * RenderHelpers.TileScale(),
+                    resolvedEffects,
+                    FilterLayerDepth(resolvedLayerDepth + 0.001f)
                 );
             }
 
@@ -496,18 +479,17 @@ namespace MinigameFramework.Entities
             }
 
             return new Vector2(
-                GetWidth(),
-                GetHeight()
+                GetWidth() + _marginLeft + _marginRight,
+                GetHeight() + _marginTop + _marginBottom
             );
         }
 
         /// <inheritdoc cref="IEntity.Equals"/>
         public override bool Equals(object? obj)
         {
-            return obj != null
-                && obj.GetType() != GetType()
-                && (ReferenceEquals(this, obj)
-                || GetName() == ((Entity)obj).GetName());
+            return obj is Entity other
+                && (ReferenceEquals(this, other)
+                || (other.GetType() == GetType() && _key == other._key));
         }
 
         /// <inheritdoc cref="IEntity.GetAnchor"/>
@@ -517,17 +499,17 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.GetBoundary"/>
-		public virtual IRange GetBoundary()
+        public virtual IRange GetBoundary()
         {
-            return new Structures.Primitives.Rectangle(
-                GetAnchor(),
-                GetWidth(),
-                GetHeight()
-            );
+            _boundary.SetAnchor(GetAnchor());
+            _boundary.SetWidth(GetWidth());
+            _boundary.SetHeight(GetHeight());
+
+            return _boundary;
         }
 
         /// <inheritdoc cref="IEntity.GetCenter"/>
-		public virtual Vector2 GetCenter()
+        public virtual Vector2 GetCenter()
         {
             return new Vector2(
                 GetAnchor().X + GetWidth() / 2,
@@ -542,21 +524,30 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.GetEnteringTransition"/>
-		public virtual IFilter? GetEnteringTransition()
+        public virtual ITransition? GetEnteringTransition()
         {
             return _enteringTransition;
         }
 
         /// <inheritdoc cref="IEntity.GetExitingTransition"/>
-        public virtual IFilter? GetExitingTransition()
+        public virtual ITransition? GetExitingTransition()
         {
             return _exitingTransition;
         }
 
         /// <inheritdoc cref="IEntity.GetHeight"/>
-		public virtual float GetHeight() {
-            return 0;
-            // Fix
+        public virtual float GetHeight()
+        {
+            if (_height >= 0f)
+            {
+                return _height;
+            }
+
+            return ClampSize(
+                MeasureChildren().Y + _paddingTop + _paddingBottom,
+                _minHeight,
+                _maxHeight
+            );
         }
         
         /// <inheritdoc cref="IEntity.GetHashCode"/>
@@ -665,15 +656,24 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.GetTransitionState"/>
-		public virtual TransitionState GetTransitionState()
+        public virtual TransitionState GetTransitionState()
         {
             return _transitionState;
         }
 
         /// <inheritdoc cref="IEntity.GetWidth"/>
-        public virtual float GetWidth() {
-            return 0;
-            // Fix
+        public virtual float GetWidth()
+        {
+            if (_width >= 0f)
+            {
+                return _width;
+            }
+
+            return ClampSize(
+                MeasureChildren().X + _paddingLeft + _paddingRight,
+                _minWidth,
+                _maxWidth
+            );
         }
 
         /// <inheritdoc cref="IEntity.Insert"/>
@@ -703,7 +703,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleClick"/>
-		public virtual void HandleClick()
+        public virtual void HandleClick()
         {
             OnClick?.Invoke(
                 this,
@@ -712,7 +712,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleClickHeld"/>
-		public virtual void HandleClickHeld()
+        public virtual void HandleClickHeld()
         {
             OnClickHeld?.Invoke(
                 this,
@@ -721,7 +721,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleClickReleased"/>
-		public virtual void HandleClickReleased()
+        public virtual void HandleClickReleased()
         {
             OnClickReleased?.Invoke(
                 this,
@@ -730,7 +730,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleHover"/>
-		public virtual void HandleHover()
+        public virtual void HandleHover()
         {
             OnHover?.Invoke(
                 this,
@@ -739,7 +739,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleKeyPress"/>
-		public virtual void HandleKeyPress()
+        public virtual void HandleKeyPress()
         {
             OnKeyPress?.Invoke(
                 this,
@@ -748,7 +748,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleKeyRelease"/>
-		public virtual void HandleKeyRelease()
+        public virtual void HandleKeyRelease()
         {
             OnKeyRelease?.Invoke(
                 this,
@@ -757,7 +757,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleRightClick"/>
-		public virtual void HandleRightClick()
+        public virtual void HandleRightClick()
         {
             OnRightClick?.Invoke(
                 this,
@@ -766,7 +766,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleRightClickHeld"/>
-		public virtual void HandleRightClickHeld()
+        public virtual void HandleRightClickHeld()
         {
             OnRightClickHeld?.Invoke(
                 this,
@@ -775,7 +775,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleRightClickReleased"/>
-		public virtual void HandleRightClickReleased()
+        public virtual void HandleRightClickReleased()
         {
             OnRightClickReleased?.Invoke(
                 this,
@@ -784,7 +784,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.HandleUnhover"/>
-		public virtual void HandleUnhover()
+        public virtual void HandleUnhover()
         {
             _isHovered = false;
 
@@ -795,21 +795,21 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.IsCentered"/>
-		public virtual bool IsCentered()
+        public virtual bool IsCentered()
         {
             return _center;
         }
 
         /// <inheritdoc cref="IEntity.IsContentCentered"/>
-		public virtual bool IsContentCentered()
+        public virtual bool IsContentCentered()
         {
             return _centerContent;
         }
 
         /// <inheritdoc cref="IEntity.IsFixed"/>
-		public virtual bool IsFixed()
+        public virtual bool IsFixed()
         {
-            return _fixed;
+            return _fixed || GetPosition() == Position.Fixed;
         }
 
         /// <inheritdoc cref="IEntity.IsHoverable"/>
@@ -819,7 +819,7 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.IsHovered"/>
-		public virtual bool IsHovered()
+        public virtual bool IsHovered()
         {
             return _isHovered;
         }
@@ -831,13 +831,13 @@ namespace MinigameFramework.Entities
         }
 
         /// <inheritdoc cref="IEntity.IsSelected"/>
-		public virtual bool IsSelected()
+        public virtual bool IsSelected()
         {
             return _isSelected;
         }
 
         /// <inheritdoc cref="IEntity.IsRow"/>
-		public virtual bool IsRow()
+        public virtual bool IsRow()
         {
             return _row;
         }
@@ -883,18 +883,18 @@ namespace MinigameFramework.Entities
                 && _enteringTransition != null
                 && start)
             {
-                ((Transition)_enteringTransition).ResetTransition();
-                ((Transition)_enteringTransition).SetKey(GetName());
-                ((Transition)_enteringTransition).Start();
+                _enteringTransition.ResetTransition();
+                _enteringTransition.SetKey(_key);
+                _enteringTransition.Start();
             }
 
             if (_transitionState == TransitionState.Exiting
                 && _exitingTransition != null
                 && start)
             {
-                ((Transition)_exitingTransition).ResetTransition();
-                ((Transition)_exitingTransition).SetKey(GetName());
-                ((Transition)_exitingTransition).Start();
+                _exitingTransition.ResetTransition();
+                _exitingTransition.SetKey(_key);
+                _exitingTransition.Start();
             }
         }
 
@@ -954,16 +954,16 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateClick()
         {
-            if (!IsInteractable())
-            {
-                return;
-            }
-
-            if (_isHovered)
+            if (IsInteractable() && _isHovered)
             {
                 _isSelected = true;
 
                 HandleClick();
+            }
+
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateClick();
             }
         }
 
@@ -972,6 +972,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateClickHeld()
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateClickHeld();
+            }
         }
 
         /// <summary>
@@ -979,21 +983,21 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateClickReleased()
         {
-            if (!IsInteractable())
-            {
-                return;
-            }
-
-            if (_isSelected)
+            if (IsInteractable() && _isSelected)
             {
                 _isSelected = false;
+            }
+
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateClickReleased();
             }
         }
 
         /// <summary>
-		/// Updates <see cref="Entity">Entity's</see> <see cref="_isHovered"/> based on <see cref="Input"/> position.
-		/// </summary>
-		public void UpdateHover()
+        /// Updates <see cref="Entity">Entity's</see> <see cref="_isHovered"/> based on <see cref="Input"/> position.
+        /// </summary>
+        public void UpdateHover()
         {
             if (_isHovered && (!GetBoundary().Contains(Input.Position) || _transitionState != TransitionState.Present))
             {
@@ -1012,6 +1016,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateKeyPress(Keys key)
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateKeyPress(key);
+            }
         }
 
         /// <summary>
@@ -1019,6 +1027,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateKeyReleased(Keys key)
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateKeyReleased(key);
+            }
         }
 
         /// <summary>
@@ -1026,6 +1038,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateRightClick()
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateRightClick();
+            }
         }
 
         /// <summary>
@@ -1033,6 +1049,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateRightClickHeld()
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateRightClickHeld();
+            }
         }
 
         /// <summary>
@@ -1040,6 +1060,10 @@ namespace MinigameFramework.Entities
         /// </summary>
         public virtual void UpdateRightClickReleased()
         {
+            foreach (IEntity entity in GetChildren())
+            {
+                entity.UpdateRightClickReleased();
+            }
         }
 
         /// <summary>
@@ -1062,8 +1086,15 @@ namespace MinigameFramework.Entities
             float layerDepth
         )
         {
+            Texture2D? tileset = GetTileset();
+
+            if (tileset == null)
+            {
+                return;
+            }
+
             batch.Draw(
-                GetTileset(),
+                tileset,
                 destination,
                 source,
                 color,
@@ -1228,57 +1259,98 @@ namespace MinigameFramework.Entities
         }
 
         /// <summary>
+        /// Combines a filtered tint with the entity's own color.
+        /// </summary>
+        protected static Color MultiplyColors(
+            Color tint,
+            Color raw
+        )
+        {
+            return new Color(tint.ToVector4() * raw.ToVector4());
+        }
+
+        /// <summary>
+        /// Clamps a measured size to optional minimum and maximum bounds.
+        /// </summary>
+        protected static float ClampSize(
+            float size,
+            float minimum,
+            float maximum
+        )
+        {
+            float clamped = minimum > 0f ? Math.Max(size, minimum) : size;
+
+            return maximum > 0f ? Math.Min(clamped, maximum) : clamped;
+        }
+
+        /// <summary>
         /// Retrieves where we should begin drawing children.
         /// </summary>
-        /// <param name="offset">Parent content offset.</param>
-        /// <param name="contentOffset">Previously calculated content offset.</param>
-        protected virtual Vector2 GetChildrenOffset(
-            Vector2 offset,
-            Vector2? contentOffset = null
-        ) {
-            Vector2 resolvedContentOffset = contentOffset != null ? (Vector2)contentOffset : GetContentOffset(offset);
-
-            return Vector2.Add(
-                resolvedContentOffset,
-                new Vector2(
-                    _paddingLeft,
-                    _paddingTop
-                )
+        /// <param name="contentOffset">Where this entity's content begins.</param>
+        protected virtual Vector2 GetChildrenOffset(Vector2 contentOffset)
+        {
+            return new Vector2(
+                contentOffset.X + _paddingLeft,
+                contentOffset.Y + _paddingTop
             );
         }
 
         /// <summary>
-        /// Retrieves where we should begin drawing self.
+        /// Retrieves where we should begin drawing self, the anchor plus margins.
         /// </summary>
-        /// <param name="offset">Parent content offset.</param>
-        protected virtual  Vector2 GetContentOffset(Vector2 offset) {
-            // If fixed, offset doesn't matter.
-            if (IsFixed()) {
-                return Vector2.Add(
-                    _parent != null ? _parent.GetAnchor() : Vector2.Zero,
-                    new Vector2(
-                        _marginLeft,
-                        _marginTop
-                    )
-                );
-            }
-            // Add offset and margin.
-            return Vector2.Add(
-                Vector2.Add(
-                    _parent != null ? _parent.GetAnchor() : Vector2.Zero,
-                    offset
-                ),
-                new Vector2(
-                    _marginLeft,
-                    _marginTop
-                )
+        protected virtual Vector2 GetContentOffset()
+        {
+            return new Vector2(
+                _anchor.X + _marginLeft,
+                _anchor.Y + _marginTop
             );
         }
 
-        /// <inheritdoc cref="IEntity.GetFilters"/>
-		protected virtual IList<IFilter> GetFilters()
+        /// <summary>
+        /// Color of the entity before filters.
+        /// </summary>
+        protected virtual Color GetRawColor()
         {
-            IList<IFilter> filters = new List<IFilter>();
+            return Color.White;
+        }
+
+        /// <summary>
+        /// Measures the space taken by children in the flow.
+        /// </summary>
+        protected Vector2 MeasureChildren()
+        {
+            float primary = 0f;
+            float secondary = 0f;
+            int count = 0;
+
+            foreach (IEntity entity in GetChildren())
+            {
+                if (entity.IsFixed() || entity.GetPosition() != Position.Relative)
+                {
+                    continue;
+                }
+
+                float width = entity.GetWidth() + entity.GetMarginLeft() + entity.GetMarginRight();
+                float height = entity.GetHeight() + entity.GetMarginTop() + entity.GetMarginBottom();
+
+                primary += IsRow() ? width : height;
+                secondary = Math.Max(secondary, IsRow() ? height : width);
+                count += 1;
+            }
+
+            if (count > 1)
+            {
+                primary += _gap * (count - 1);
+            }
+
+            return IsRow() ? new Vector2(primary, secondary) : new Vector2(secondary, primary);
+        }
+
+        /// <inheritdoc cref="IEntity.GetFilters"/>
+        protected virtual IList<IFilter> GetFilters()
+        {
+            List<IFilter> filters = _activeFilters;
+            filters.Clear();
 
             if (GetTransitionState() == TransitionState.Exiting && _exitingTransition != null)
             {
@@ -1290,12 +1362,12 @@ namespace MinigameFramework.Entities
                 filters.Add(_enteringTransition);
             }
 
-            if (_filters != null && _filters.Count() > 0)
+            if (_filters != null)
             {
-                foreach (var filter in _filters)
+                foreach (IFilter filter in _filters)
                 {
                     filters.Add(filter);
-                };
+                }
             }
 
             return filters;
@@ -1315,27 +1387,27 @@ namespace MinigameFramework.Entities
         /// </summary>
         protected virtual Texture2D? GetTileset()
         {
-            return Game1.staminaRect;
+            return null;
         }
 
         /// <summary>
-		/// Initializes <see cref="_filters"/> as an empty list of <see cref="IFilter">IFilters</see>.
-		/// </summary>
-		protected virtual void InitializeFilters()
+        /// Initializes <see cref="_filters"/> as an empty list of <see cref="IFilter">IFilters</see>.
+        /// </summary>
+        private void InitializeFilters()
         {
             _filters = new List<IFilter>();
         }
 
         /// <summary>
-		/// Initializes <see cref="_transitionState"/> based on presence of <see cref="_enteringTransition"/>.
-		/// </summary>
-		protected virtual void InitializeTransitionState()
+        /// Initializes <see cref="_transitionState"/> based on presence of <see cref="_enteringTransition"/>.
+        /// </summary>
+        private void InitializeTransitionState()
         {
             if (_enteringTransition != null)
             {
                 _transitionState = TransitionState.Entering;
-                _enteringTransition.SetKey(GetName());
-                ((Transition)_enteringTransition).Start();
+                _enteringTransition.SetKey(_key);
+                _enteringTransition.Start();
             }
             else
             {
@@ -1351,11 +1423,10 @@ namespace MinigameFramework.Entities
             if (_transitionState == TransitionState.Present || _transitionState == TransitionState.Dead) return;
 
             if (_transitionState == TransitionState.Entering
-                && _enteringTransition != null
-                && ((Transition)_enteringTransition).IsFinished())
+                && (_enteringTransition == null || _enteringTransition.IsFinished()))
                 _transitionState = TransitionState.Present;
             else if (_transitionState == TransitionState.Exiting
-                && (_exitingTransition != null && ((Transition)_exitingTransition).IsFinished()
+                && (_exitingTransition != null && _exitingTransition.IsFinished()
                     || _exitingTransition == null))
                 _transitionState = TransitionState.Dead;
         }

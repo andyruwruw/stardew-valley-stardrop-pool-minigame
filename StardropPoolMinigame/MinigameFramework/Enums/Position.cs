@@ -18,6 +18,6 @@
         /// <summary>
         /// Relative to screen, doesn't impact siblings and doesn't follow parent.
         /// </summary>
-        Fixed = 0
+        Fixed = 2
     }
 }

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
+using MinigameFramework.Render.Filters.Transitions;
+using MinigameFramework.Entities;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using MinigameFramework.Constants;
@@ -28,88 +30,17 @@ namespace MinigameFramework.Entities.UI
         /// Instantiates a solid.
         /// </summary>
         /// <param name="color">Color of the solid.</param>
-        /// <param name="anchor"><see cref="Entity">Entity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
-        /// <param name="width">Width of the solid.</param>
-        /// <param name="height">Height of the solid.</param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         public Solid(
             Color color,
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = false,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f
+            EntityOptions? options = null
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         )
         {
             _destination = new Structures.Primitives.Rectangle(
-                anchor,
-                width,
-                height
+                options?.Anchor ?? Vector2.Zero,
+                options?.Width ?? 0f,
+                options?.Height ?? 0f
             );
             _color = color;
         }
@@ -119,23 +50,22 @@ namespace MinigameFramework.Entities.UI
         /// </summary>
         /// <param name="color">Color of the solid.</param>
         /// <param name="destination">Destination of the solid.</param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         public Solid(
             Color color,
             Structures.Primitives.Rectangle destination,
             float layerDepth = 0,
-            Origin origin = Origin.TopLeft,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null
+            ITransition? enteringTransition = null,
+            ITransition? exitingTransition = null
         ) : base(
-            destination.GetAnchor(),
-            layerDepth,
-            origin,
-            enteringTransition,
-            exitingTransition
+            new EntityOptions
+            {
+                Anchor = destination.GetAnchor(),
+                LayerDepth = layerDepth,
+                EnteringTransition = enteringTransition,
+                ExitingTransition = exitingTransition,
+                Width = destination.GetWidth(),
+                Height = destination.GetHeight(),
+            }
         )
         {
             _destination = destination;
@@ -147,65 +77,59 @@ namespace MinigameFramework.Entities.UI
         /// </summary>
         /// <param name="color">Color of the solid.</param>
         /// <param name="destination">Destination of the solid.</param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         public Solid(
             Color color,
             Microsoft.Xna.Framework.Rectangle destination,
             float layerDepth = 0,
-            Origin origin = Origin.TopLeft,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null
+            ITransition? enteringTransition = null,
+            ITransition? exitingTransition = null
         ) : base(
-            new Vector2(
-                destination.X,
-                destination.Y
-            ),
-            layerDepth,
-            origin,
-            enteringTransition,
-            exitingTransition
+            new EntityOptions
+            {
+                Anchor = new Vector2(
+                    destination.X,
+                    destination.Y
+                ),
+                LayerDepth = layerDepth,
+                EnteringTransition = enteringTransition,
+                ExitingTransition = exitingTransition,
+                Width = destination.Width,
+                Height = destination.Height,
+            }
         )
         {
             _destination = new Structures.Primitives.Rectangle(destination);
             _color = color;
         }
 
-        /// <inheritdoc cref="IEntity.Draw"/>
-        public override void Draw(
+        /// <inheritdoc cref="Entity.DrawSelf"/>
+        protected override void DrawSelf(
             SpriteBatch batch,
-            Vector2? overrideDestination = null,
-            Microsoft.Xna.Framework.Rectangle? overrideSource = null,
-            Color? overrideColor = null,
-            float? overrideRotation = null,
-            Vector2? overrideOrigin = null,
-            float? overrideScale = null,
-            SpriteEffects? overrideEffects = null,
-            float? overrideLayerDepth = null
+            Vector2 destination,
+            Microsoft.Xna.Framework.Rectangle source,
+            Color color,
+            float rotation,
+            Vector2 origin,
+            float scale,
+            SpriteEffects effects,
+            float layerDepth
         )
         {
-            if (!ShouldDraw())
-            {
-                return;
-            }
-
             batch.Draw(
                 GetTileset(),
-                GetRectangleDestination(),
-                GetSource(overrideSource),
-                GetColor(overrideColor),
-                GetRotation(overrideRotation),
-                GetOrigin(overrideOrigin),
-                GetEffects(overrideEffects),
-                GetLayerDepth(overrideLayerDepth)
+                new Microsoft.Xna.Framework.Rectangle(
+                    (int)destination.X,
+                    (int)destination.Y,
+                    (int)(GetWidth() * scale),
+                    (int)(GetHeight() * scale)
+                ),
+                source,
+                color,
+                rotation,
+                origin,
+                effects,
+                layerDepth
             );
-
-            if (DevConstants.DebugVisuals)
-            {
-                DrawDebug(batch);
-            }
         }
 
         /// <inheritdoc cref="IEntity.GetBoundary()"/>
@@ -252,7 +176,7 @@ namespace MinigameFramework.Entities.UI
             );
         }
 
-        /// <inheritdoc cref="Entity.GetRawColor()"/>
+        /// <inheritdoc cref="Entity.GetRawColor"/>
         protected override Color GetRawColor()
         {
             return _color;
@@ -266,8 +190,8 @@ namespace MinigameFramework.Entities.UI
             return _destination.GetRawXnaRectangle();
         }
 
-        /// <inheritdoc cref="Entity.GetRawSource"/>
-        protected override Microsoft.Xna.Framework.Rectangle GetRawSource()
+        /// <inheritdoc cref="Entity.GetSource"/>
+        protected override Microsoft.Xna.Framework.Rectangle GetSource(Microsoft.Xna.Framework.Rectangle? overrideSource = null)
         {
             return Game1.staminaRect.Bounds;
         }

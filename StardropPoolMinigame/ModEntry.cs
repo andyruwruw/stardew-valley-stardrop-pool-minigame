@@ -2,11 +2,20 @@
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using MinigameFramework.Utilities;
+using StardropPool.AI.Modifiers;
+using StardropPool.Data;
+using StardropPool.Enums;
+using StardropPool.Integrations;
 
-namespace StardopPoolMinigame
+namespace StardropPool
 {
     public class ModEntry : Mod
     {
+        /// <summary>
+        /// Generic Mod Config Menu's mod id.
+        /// </summary>
+        public const string ConfigMenuId = "spacechase0.GenericModConfigMenu";
+
         /// <summary>
         /// Mod entry.
         /// </summary>
@@ -15,8 +24,48 @@ namespace StardopPoolMinigame
             // Multiplayer.SetHelper(helper);
             Logger.SetMonitor(Monitor);
             Translations.SetHelper(helper.Translation);
+            ModConfig.Current = helper.ReadConfig<ModConfig>();
 
+            helper.Events.GameLoop.GameLaunched += OnGameLaunched;
             helper.Events.Input.ButtonPressed += OnButtonPressed;
+
+#if DEBUG
+            foreach (string violation in OpponentTraitResolver.FindOrderViolations())
+            {
+                Monitor.Log($"Opponent order broken: {violation}", LogLevel.Error);
+            }
+#endif
+        }
+
+        /// <summary>
+        /// Adds the difficulty to Generic Mod Config Menu when it is installed.
+        /// </summary>
+        private void OnGameLaunched(
+            object? sender,
+            GameLaunchedEventArgs e
+        )
+        {
+            IGenericModConfigMenuApi? menu = Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>(ConfigMenuId);
+
+            if (menu == null)
+            {
+                return;
+            }
+
+            menu.Register(
+                ModManifest,
+                () => ModConfig.Current = new ModConfig(),
+                () => Helper.WriteConfig(ModConfig.Current)
+            );
+            menu.AddTextOption(
+                ModManifest,
+                () => ModConfig.Current.Difficulty.ToString(),
+                value => ModConfig.Current.Difficulty = Enum.Parse<DifficultyTier>(value),
+                () => Translations.GetTranslation("config.difficulty.name"),
+                () => Translations.GetTranslation("config.difficulty.description"),
+                Enum.GetNames<DifficultyTier>(),
+                value => Translations.GetTranslation($"config.difficulty.{value.ToLowerInvariant()}")
+            );
         }
 
         /// <summary>

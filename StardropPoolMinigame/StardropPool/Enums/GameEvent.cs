@@ -1,28 +1,48 @@
-﻿namespace StardopPoolMinigame.Enums
+﻿namespace StardropPool.Enums
 {
     /// <summary>
-    /// Different game events.
+    /// Things the rules noticed about a shot.
     /// </summary>
     public enum GameEvent
     {
         /// <summary>
-        /// A player chose a ball type.
+        /// The shooter claimed solids or stripes.
         /// </summary>
         ChoseBallType = 0,
 
         /// <summary>
-        /// A ball was pocketed.
+        /// The shooter legally pocketed one of their balls.
         /// </summary>
         BallPocketed = 2,
 
         /// <summary>
-        /// A player scratched.
+        /// The shooter pocketed one of the other player's balls.
+        /// </summary>
+        IllegalPocket = 3,
+
+        /// <summary>
+        /// A legal ball rolled close to a pocket and stayed up.
+        /// </summary>
+        NearMiss = 4,
+
+        /// <summary>
+        /// The cue ball dropped.
         /// </summary>
         Scratch = 6,
 
         /// <summary>
-        /// A player won.
+        /// A foul other than a scratch: no contact, a bad hit or an illegal pocket.
+        /// </summary>
+        Foul = 7,
+
+        /// <summary>
+        /// The shooter won.
         /// </summary>
         Win = 8,
+
+        /// <summary>
+        /// The shooter lost on the eight.
+        /// </summary>
+        Loss = 9,
     }
 }

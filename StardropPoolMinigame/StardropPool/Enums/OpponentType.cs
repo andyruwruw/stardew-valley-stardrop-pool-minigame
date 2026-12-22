@@ -1,4 +1,4 @@
-namespace StardopPoolMinigame.Enums
+namespace StardropPool.Enums
 {
     /// <summary>
     /// Different opponent types.

@@ -1,4 +1,4 @@
-﻿namespace StardopPoolMinigame.Enums
+﻿namespace StardropPool.Enums
 {
     /// <summary>
     /// Stages of a player's turn.
@@ -11,7 +11,7 @@
         Start = 0,
 
         /// <summary>
-        /// Player is placing the ball (post-scratch).
+        /// Player is placing the cue ball with ball in hand.
         /// </summary>
         PlacingBall = 1,
 
@@ -19,7 +19,7 @@
         /// Player is selecting their cue angle.
         /// </summary>
         SelectingAngle = 2,
-        
+
         /// <summary>
         /// Player is selecting their power.
         /// </summary>
@@ -36,8 +36,8 @@
         Results = 5,
 
         /// <summary>
-        /// Player is selecting a power-up.
+        /// Player on the eight is calling its pocket.
         /// </summary>
-        PowerUpSelect = 6,
+        CallingPocket = 7,
     }
 }

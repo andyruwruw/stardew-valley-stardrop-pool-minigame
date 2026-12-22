@@ -8,12 +8,13 @@ using MinigameFramework.Helpers;
 using MinigameFramework.Render.Filters;
 using MinigameFramework.Structures.Primitives;
 using StardewValley;
-using StardopPoolMinigame.Constants;
-using StardopPoolMinigame.Enums;
-using StardopPoolMinigame.Render;
-using StardopPoolMinigame.Render.Filters.Animations;
+using StardropPool.Constants;
+using StardropPool.Enums;
+using StardropPool.Render;
+using StardropPool.Render.Filters.Animations;
+using StardropPool.Simulation;
 
-namespace StardopPoolMinigame.Entities.Game
+namespace StardropPool.Entities.Game
 {
     class Ball : Entity
     {
@@ -65,84 +66,15 @@ namespace StardopPoolMinigame.Entities.Game
         /// <summary>
         /// Instantiates a ball.
         /// </summary>
-        /// <param name="anchor"><see cref="Entity">Entity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
-		/// <param name="layerDepth"><see cref="Entity">Entity's</see> layer depth for rendering</param>
-		/// <param name="origin">Anchor's relation to <see cref="Entity">Entity's</see> position</param>
-		/// <param name="enteringTransition"><see cref="Entity">Entity's</see> entering <see cref="Transition"/></param>
-		/// <param name="exitingTransition"><see cref="Entity">Entity's</see> exiting <see cref="Transition"/></param>
         public Ball(
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             int number = 0,
             bool isFlashing = false,
             bool isHighlighted = false,
             bool isPocketed = false,
             bool isSpinning = false
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         ) {
             _number = number;
             _isFlashing = isFlashing;
@@ -171,8 +103,8 @@ namespace StardopPoolMinigame.Entities.Game
             Vector2 adjustedDestination = Vector2.Subtract(
                 destination,
                 new Vector2(
-                    RenderConstants.Entities.Ball.MarginLeft,
-                    RenderConstants.Entities.Ball.MarginTop
+                    RenderConstants.Entities.Ball.MarginLeft * RenderHelpers.TileScale(),
+                    RenderConstants.Entities.Ball.MarginTop * RenderHelpers.TileScale()
                 )
             );
 
@@ -244,29 +176,14 @@ namespace StardopPoolMinigame.Entities.Game
         /// </summary>
         public BallType GetBallType()
         {
-            if (_number == 0)
-            {
-                return BallType.White;
-            }
-
-            float type = MiscellaneousHelpers.Modulo(
-                _number - 1,
-                15
-            );
-
-            if (type < 8)
-            {
-                return BallType.Solid;
-            }
-
-            return BallType.Stripped;
+            return BallNumbers.GetGroup(_number);
         }
 
         /// <inheritdoc cref="Entity.GetBoundary"/>
-		public override IRange GetBoundary()
+        public override IRange GetBoundary()
         {
             return new Circle(
-                _anchor,
+                GetCenter(),
                 GetRadius()
             );
         }
@@ -325,6 +242,14 @@ namespace StardopPoolMinigame.Entities.Game
         }
 
         /// <summary>
+        /// Number printed on the ball, 0 for the cue ball.
+        /// </summary>
+        public int GetNumber()
+        {
+            return _number;
+        }
+
+        /// <summary>
         /// Retrieves the ball's radius.
         /// </summary>
         public float GetRadius()
@@ -336,6 +261,50 @@ namespace StardopPoolMinigame.Entities.Game
         public override float GetWidth()
         {
             return TextureConstants.Ball.Base.White.Width;
+        }
+
+        /// <summary>
+        /// Position and velocity of the ball's center.
+        /// </summary>
+        public Physics GetPhysics()
+        {
+            return _physics;
+        }
+
+        /// <summary>
+        /// Whether the ball is still rolling.
+        /// </summary>
+        public bool IsMoving()
+        {
+            return !_isPocketed && _physics.GetVelocity() != Vector2.Zero;
+        }
+
+        /// <summary>
+        /// Rotates the ball's face as it travels.
+        /// </summary>
+        /// <param name="displacement">Distance traveled this step.</param>
+        public void Roll(Vector2 displacement)
+        {
+            _orientation.Roll(displacement);
+        }
+
+        /// <summary>
+        /// Moves the ball so its center sits at a point, keeping physics in sync.
+        /// </summary>
+        /// <param name="center">New center in minigame coordinates.</param>
+        public void SetCenter(Vector2 center)
+        {
+            _physics.SetPosition(center);
+            SetAnchor(new Vector2(
+                center.X - GetWidth() / 2f,
+                center.Y - GetHeight() / 2f
+            ));
+        }
+
+        /// <inheritdoc cref="IEntity.ShouldDraw"/>
+        public override bool ShouldDraw()
+        {
+            return !_isPocketed && base.ShouldDraw();
         }
 
         /// <summary>
@@ -439,7 +408,7 @@ namespace StardopPoolMinigame.Entities.Game
         }
 
         /// <inheritdoc cref="EntityPhysics.Update"/>
-		public override void Update(GameTime time)
+        public override void Update(GameTime time)
         {
             base.Update(time);
 
@@ -449,7 +418,7 @@ namespace StardopPoolMinigame.Entities.Game
                         GameConstants.BallButton.HoverRotationalSpeed,
                         0
                     ),
-                    (float)time.ElapsedGameTime.Milliseconds / 16f
+                    (float)time.ElapsedGameTime.TotalMilliseconds / 16f
                 ));
             }
         }

@@ -5,7 +5,7 @@
   "Description": "",
   "UniqueID": "andyruwruw.StardropPoolMinigameCP",
   "MinimumApiVersion": "4.0.0",
-  "UpdateKeys": [],
+  "UpdateKeys": [ "GitHub:andyruwruw/stardew-valley-stardrop-pool-minigame" ],
   "ContentPackFor": {
     "UniqueID": "Pathoschild.ContentPatcher"
   }

@@ -1,4 +1,4 @@
-﻿namespace StardopPoolMinigame.Enums
+﻿namespace StardropPool.Enums
 {
     /// <summary>
     /// Various ball categories.

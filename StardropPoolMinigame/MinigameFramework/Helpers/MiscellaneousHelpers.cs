@@ -5,6 +5,8 @@
     /// </summary>
     static class MiscellaneousHelpers
     {
+        private static readonly System.Random _random = new System.Random();
+
         /// <summary>
         /// Converts degrees to radians.
         /// </summary>
@@ -44,7 +46,7 @@
         /// <returns>Random float</returns>
         public static float Random()
         {
-            return (float)(new System.Random()).NextDouble();
+            return (float)_random.NextDouble();
         }
     }
 }

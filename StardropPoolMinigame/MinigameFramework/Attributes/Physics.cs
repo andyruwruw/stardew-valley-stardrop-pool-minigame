@@ -150,7 +150,7 @@ namespace MinigameFramework.Attributes
         /// <returns>Position of the object as <see cref="Vector2"/></returns>
         public Vector2 GetPosition()
         {
-            return _velocity;
+            return _position;
         }
 
         /// <summary>

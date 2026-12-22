@@ -4,14 +4,14 @@ using MinigameFramework.Helpers;
 using MinigameFramework.Render.Filters;
 using MinigameFramework.Render.Filters.Transitions;
 
-namespace StardopPoolMinigame.MinigameFramework.Render.Filters
+namespace MinigameFramework.Render.Filters
 {
     static class FilterGenerator
     {
         /// <summary>
         /// Creates a new slide in transition.
         /// </summary>
-        public static IFilter CreateSlideTransition(
+        public static ITransition CreateSlideTransition(
             Vector2 difference,
             int index = 0,
             int indexDelay = 4,

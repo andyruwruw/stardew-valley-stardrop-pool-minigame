@@ -34,11 +34,11 @@
                 SetKey();
             }
 
-            float progress = (float)Utilities.Timer.CheckTimer($"{_key}") / _intervalLength;
+            float progress = (float)Utilities.Timer.CheckTimer(_key!) / _intervalLength;
 
             if (progress > 1f)
             {
-                Utilities.Timer.EndTimer($"{_key}");
+                Utilities.Timer.EndTimer(_key!);
 
                 Start();
 

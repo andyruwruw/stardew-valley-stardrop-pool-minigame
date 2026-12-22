@@ -1,4 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
+using MinigameFramework.Render.Filters.Transitions;
+using MinigameFramework.Entities;
 using Microsoft.Xna.Framework.Graphics;
 using MinigameFramework.Constants;
 using MinigameFramework.Enums;
@@ -31,98 +33,25 @@ namespace MinigameFramework.Entities.UI.Buttons
         /// <summary>
         /// Instantiates a <see cref="Button"/>.
         /// </summary>
-        /// <param name="origin">Anchor's relation to <see cref="IEntity">IEntity's</see> position</param>
-        /// <param name="anchor"><see cref="IEntity">IEntity's</see> anchor, or position<inheritdoc cref="_anchor"/></param>
-        /// <param name="layerDepth"><see cref="IEntity">IEntity's</see> layer depth for rendering</param>
-        /// <param name="enteringTransition"><see cref="IEntity">IEntity's</see> entering <see cref="Transition"/></param>
-        /// <param name="exitingTransition"><see cref="IEntity">IEntity's</see> exiting <see cref="Transition"/></param>
         /// <param name="text"><see cref="Text"/> displayed for <see cref="Button"/></param>
-        /// <param name="maxWidth">Max width of <see cref="Text"/> to break lines</param>
         /// <param name="isCentered">Whether the <see cref="Text"/> is centered</param>
         public Button(
             string text,
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Relative,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             float scale = 1f
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            options
         ) {
             _disabled = false;
 
             _text = text;
             _content = CreateTextEntity(
                 text,
-                anchor,
-                layerDepth,
-                origin,
-                enteringTransition,
-                exitingTransition,
-                maxWidth,
+                options?.Anchor ?? Vector2.Zero,
+                options?.LayerDepth ?? 0f,
+                options?.MaxWidth > 0f ? (float)options.MaxWidth : float.MaxValue,
                 scale,
-                isCentered
+                options?.Center ?? false
             );
 
             _children.Add(_content);
@@ -177,7 +106,7 @@ namespace MinigameFramework.Entities.UI.Buttons
         }
 
         /// <inheritdoc cref="IEntity.HandleHover"/>
-		public override void HandleHover()
+        public override void HandleHover()
         {
             base.HandleHover();
             _content.HandleHover();
@@ -186,7 +115,7 @@ namespace MinigameFramework.Entities.UI.Buttons
         }
 
         /// <inheritdoc cref="IEntity.HandleUnhover"/>
-		public override void HandleUnhover()
+        public override void HandleUnhover()
         {
             base.HandleUnhover();
             _content.HandleUnhover();
@@ -242,9 +171,6 @@ namespace MinigameFramework.Entities.UI.Buttons
             string text,
             Vector2 anchor,
             float layerDepth = 0,
-            Origin origin = Origin.TopLeft,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
             float maxWidth = float.MaxValue,
             float scale = 1f,
             bool isCentered = false
@@ -252,15 +178,14 @@ namespace MinigameFramework.Entities.UI.Buttons
         {
             return new Text.Text(
                 text,
-                anchor,
-                layerDepth,
-                origin,
-                enteringTransition,
-                exitingTransition,
-                maxWidth,
-                scale,
-                isCentered,
-                true
+                scale: scale,
+                isCentered: isCentered,
+                options: new EntityOptions
+                {
+                    Anchor = anchor,
+                    LayerDepth = layerDepth,
+                    MaxWidth = maxWidth,
+                }
             );
         }
 
@@ -269,7 +194,7 @@ namespace MinigameFramework.Entities.UI.Buttons
         {
             RenderHelpers.DrawDebugRectangle(
                 batch,
-                GetRawBoundary()
+                (Structures.Primitives.Rectangle)GetBoundary()
             );
         }
     }

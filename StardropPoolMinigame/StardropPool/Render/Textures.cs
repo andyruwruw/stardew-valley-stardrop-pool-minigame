@@ -2,10 +2,10 @@
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using MinigameFramework.Utilities;
-using StardopPoolMinigame.Constants;
-using StardopPoolMinigame.Enums;
+using StardropPool.Constants;
+using StardropPool.Enums;
 
-namespace StardopPoolMinigame.Render
+namespace StardropPool.Render
 {
     class Textures
     {
@@ -18,14 +18,65 @@ namespace StardopPoolMinigame.Render
         }
 
         /// <summary>
-		/// Loads tilesheets.
-		/// </summary>
-		public static void LoadTextures()
+        /// Loads tilesheets.
+        /// </summary>
+        public static void LoadTextures()
         {
+            if (Tileset.Default != null)
+            {
+                return;
+            }
+
             Logger.Debug("StardropPoolMinigame: Loading Tilesets");
 
             Tileset.Default = Game1.content.Load<Texture2D>("Minigames\\StardropPoolMinigame");
         }
+
+        /// <summary>
+        /// Ball core texture per (longitude, latitude) face.
+        /// </summary>
+        private static readonly Dictionary<(int, int), Rectangle> CoreBounds = new Dictionary<(int, int), Rectangle>
+        {
+            { (0, 60), TextureConstants.Ball.Core.CORE_0_60 },
+            { (45, 60), TextureConstants.Ball.Core.CORE_45_60 },
+            { (90, 60), TextureConstants.Ball.Core.CORE_90_60 },
+            { (135, 60), TextureConstants.Ball.Core.CORE_135_60 },
+            { (0, 30), TextureConstants.Ball.Core.CORE_0_30 },
+            { (30, 30), TextureConstants.Ball.Core.CORE_30_30 },
+            { (60, 30), TextureConstants.Ball.Core.CORE_60_30 },
+            { (90, 30), TextureConstants.Ball.Core.CORE_90_30 },
+            { (120, 30), TextureConstants.Ball.Core.CORE_120_30 },
+            { (150, 30), TextureConstants.Ball.Core.CORE_150_30 },
+            { (0, 0), TextureConstants.Ball.Core.CORE_0_0 },
+            { (30, 0), TextureConstants.Ball.Core.CORE_30_0 },
+            { (60, 0), TextureConstants.Ball.Core.CORE_60_0 },
+            { (90, 0), TextureConstants.Ball.Core.CORE_90_0 },
+            { (120, 0), TextureConstants.Ball.Core.CORE_120_0 },
+            { (150, 0), TextureConstants.Ball.Core.CORE_150_0 },
+            { (0, -30), TextureConstants.Ball.Core.CORE_0_N30 },
+            { (30, -30), TextureConstants.Ball.Core.CORE_30_N30 },
+            { (60, -30), TextureConstants.Ball.Core.CORE_60_N30 },
+            { (90, -30), TextureConstants.Ball.Core.CORE_90_N30 },
+            { (120, -30), TextureConstants.Ball.Core.CORE_120_N30 },
+            { (150, -30), TextureConstants.Ball.Core.CORE_150_N30 },
+            { (0, -60), TextureConstants.Ball.Core.CORE_0_N60 },
+            { (45, -60), TextureConstants.Ball.Core.CORE_45_N60 },
+            { (90, -60), TextureConstants.Ball.Core.CORE_90_N60 },
+            { (135, -60), TextureConstants.Ball.Core.CORE_135_N60 },
+        };
+
+        /// <summary>
+        /// Ball stripes texture per latitude.
+        /// </summary>
+        private static readonly Dictionary<int, Rectangle> StripesBounds = new Dictionary<int, Rectangle>
+        {
+            { 90, TextureConstants.Ball.Stripes.STRIPES_0_90 },
+            { 60, TextureConstants.Ball.Stripes.STRIPES_0_60 },
+            { 30, TextureConstants.Ball.Stripes.STRIPES_0_30 },
+            { 0, TextureConstants.Ball.Stripes.STRIPES_0_0 },
+            { -30, TextureConstants.Ball.Stripes.STRIPES_0_N30 },
+            { -60, TextureConstants.Ball.Stripes.STRIPES_0_N60 },
+        };
 
         /// <summary>
         /// Retrives ball core texture based on orientation.
@@ -34,116 +85,18 @@ namespace StardopPoolMinigame.Render
         /// <returns>Ball core texture</returns>
         public static Rectangle GetBallCoreBounds(Vector2 orientation)
         {
-            if (orientation.Y == 90)
+            (int, int) face = (
+                (int)Math.Round(orientation.X),
+                (int)Math.Round(orientation.Y)
+            );
+
+            // Looking straight down every longitude shows the same face.
+            if (face.Item2 == 90)
             {
                 return TextureConstants.Ball.Core.CORE_0_90;
             }
 
-            if (orientation.Y == 60)
-            {
-                if (orientation.X == 0)
-                {
-                    return TextureConstants.Ball.Core.CORE_0_60;
-                }
-                if (orientation.X == 45)
-                {
-                    return TextureConstants.Ball.Core.CORE_45_60;
-                }
-                if (orientation.X == 90)
-                {
-                    return TextureConstants.Ball.Core.CORE_90_60;
-                }
-                if (orientation.X == 135)
-                {
-                    return TextureConstants.Ball.Core.CORE_135_60;
-                }
-            }
-
-            if (orientation.Y == 30)
-            {
-                if (orientation.X == 0) {
-                    return TextureConstants.Ball.Core.CORE_0_30;
-                }
-                if (orientation.X == 30) {
-                    return TextureConstants.Ball.Core.CORE_30_30;
-                }
-                if (orientation.X == 60) {
-                    return TextureConstants.Ball.Core.CORE_60_30;
-                }
-                if (orientation.X == 90) {
-                    return TextureConstants.Ball.Core.CORE_90_30;
-                }
-                if (orientation.X == 120) {
-                    return TextureConstants.Ball.Core.CORE_120_30;
-                }
-                if (orientation.X == 150) {
-                    return TextureConstants.Ball.Core.CORE_150_30;
-                }
-            }
-
-            if (orientation.Y == 0)
-            {
-                if (orientation.X == 0) {
-                    return TextureConstants.Ball.Core.CORE_0_0;
-                }
-                if (orientation.X == 30) {
-                    return TextureConstants.Ball.Core.CORE_30_0;
-                }
-                if (orientation.X == 60) {
-                    return TextureConstants.Ball.Core.CORE_60_0;
-                }
-                if (orientation.X == 90) {
-                    return TextureConstants.Ball.Core.CORE_90_0;
-                }
-                if (orientation.X == 120) {
-                    return TextureConstants.Ball.Core.CORE_120_0;
-                }
-                if (orientation.X == 150) {
-                    return TextureConstants.Ball.Core.CORE_150_0;
-                }
-            }
-
-            if (orientation.Y == -30)
-            {
-                if (orientation.X == 0) {
-                    return TextureConstants.Ball.Core.CORE_0_N30;
-                }
-
-                if (orientation.X == 30) {
-                    return TextureConstants.Ball.Core.CORE_30_N30;
-                }
-
-                if (orientation.X == 60) {
-                    return TextureConstants.Ball.Core.CORE_60_N30;
-                }
-                if (orientation.X == 90) {
-                    return TextureConstants.Ball.Core.CORE_90_N30;
-                }
-                if (orientation.X == 120) {
-                    return TextureConstants.Ball.Core.CORE_120_N30;
-                }
-                if (orientation.X == 150) {
-                    return TextureConstants.Ball.Core.CORE_150_N30;
-                }
-            }
-
-            if (orientation.Y == -60)
-            {
-                if (orientation.X == 0) {
-                    return TextureConstants.Ball.Core.CORE_0_N60;
-                }
-                if (orientation.X == 45) {
-                    return TextureConstants.Ball.Core.CORE_45_N60;
-                }
-                if (orientation.X == 90) {
-                    return TextureConstants.Ball.Core.CORE_90_N60;
-                }
-                if (orientation.X == 135) {
-                    return TextureConstants.Ball.Core.CORE_135_N60;
-                }
-            }
-
-            return TextureConstants.Ball.Core.CORE_0_0;
+            return CoreBounds.TryGetValue(face, out Rectangle bounds) ? bounds : TextureConstants.Ball.Core.CORE_0_0;
         }
 
         /// <summary>
@@ -153,32 +106,9 @@ namespace StardopPoolMinigame.Render
         /// <returns><see cref="Entities.Ball"/> stripes texture bounds</returns>
         public static Rectangle GetBallStripesBounds(Vector2 orientation)
         {
-            if (orientation.Y == 90)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_90;
-            }
-            if (orientation.Y == 60)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_60;
-            }
-            if (orientation.Y == 30)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_30;
-            }
-            if (orientation.Y == 0)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_0;
-            }
-            if (orientation.Y == -30)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_N30;
-            }
-            if (orientation.Y == -60)
-            {
-                return TextureConstants.Ball.Stripes.STRIPES_0_N60;
-            }
+            int latitude = (int)Math.Round(orientation.Y);
 
-            return TextureConstants.Ball.Stripes.STRIPES_0_0;
+            return StripesBounds.TryGetValue(latitude, out Rectangle bounds) ? bounds : TextureConstants.Ball.Stripes.STRIPES_0_0;
         }
 
         /// <summary>

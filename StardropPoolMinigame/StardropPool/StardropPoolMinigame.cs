@@ -7,23 +7,24 @@ using MinigameFramework.Scenes;
 using MinigameFramework.Utilities;
 using MinigameFramework.Render;
 using MinigameFramework.Controls;
-using StardopPoolMinigame.Render;
-using StardopPoolMinigame.Scenes;
+using StardropPool.Constants;
+using StardropPool.Render;
+using StardropPool.Scenes;
 using MinigameFramework.Enums;
 
-namespace StardopPoolMinigame
+namespace StardropPool
 {
     class StardropPoolMinigame : IMinigame
     {
         /// <summary>
-        /// The current playing scene.
+        /// Active and exiting scenes.
         /// </summary>
-        private IScene? _scene;
+        private readonly SceneManager _scenes = new SceneManager();
 
         /// <summary>
-        /// The previous scene.
+        /// Whether <see cref="unload"/> has already run.
         /// </summary>
-        private IScene? _exitingScene;
+        private bool _unloaded = false;
 
         /// <summary>
         /// Instantiates the minigame.
@@ -33,13 +34,7 @@ namespace StardopPoolMinigame
             Textures.LoadTextures();
             GenericTextures.LoadTextures();
 
-            InitializeScenes();
-            InitializeState();
-
-            if (_scene != null)
-            {
-                _scene.Start();
-            }
+            _scenes.SetScene(new MainMenuScene());
         }
 
         /// <summary>
@@ -56,10 +51,7 @@ namespace StardopPoolMinigame
                 null
             );
 
-            if (_scene != null)
-            {
-                _scene.Draw(batch);
-            }
+            _scenes.Draw(batch);
 
             batch.End();
         }
@@ -76,16 +68,7 @@ namespace StardopPoolMinigame
                 Game1.getMouseY()
             );
 
-            CheckForNewScene();
-
-            if (_scene != null)
-            {
-                _scene.Update(time);
-            }
-            if (_exitingScene != null)
-            {
-                _exitingScene.Update(time);
-            }
+            _scenes.Update(time);
 
             return false;
         }
@@ -119,9 +102,9 @@ namespace StardopPoolMinigame
             bool playSound = true
         )
         {
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleClick(
+                _scenes.GetCurrent()!.HandleClick(
                     x,
                     y
                 );
@@ -137,9 +120,9 @@ namespace StardopPoolMinigame
             int x,
             int y
         ) {
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleClickHeld(
+                _scenes.GetCurrent()!.HandleClickHeld(
                     x,
                     y
                 );
@@ -157,9 +140,9 @@ namespace StardopPoolMinigame
             int y,
             bool playSound = true
         ) {
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleRightClick(
+                _scenes.GetCurrent()!.HandleRightClick(
                     x,
                     y
                 );
@@ -176,9 +159,9 @@ namespace StardopPoolMinigame
             int y
         )
         {
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleClickReleased(
+                _scenes.GetCurrent()!.HandleClickReleased(
                     x,
                     y
                 );
@@ -195,9 +178,9 @@ namespace StardopPoolMinigame
             int y
         )
         {
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleRightClickReleased(
+                _scenes.GetCurrent()!.HandleRightClickReleased(
                     x,
                     y
                 );
@@ -210,9 +193,8 @@ namespace StardopPoolMinigame
         /// <param name="key"><see cref="Keys">Key</see> representation of the key pressed.</param>
         public void receiveKeyPress(Keys key)
         {
-            Logger.Debug($"Recieved Key {key.ToString()}");
-
-            if (key.ToString() == "Escape" || key.ToString() == "E")
+            // Quitting a game in progress counts as a loss.
+            if (key == Keys.Escape)
             {
                 Logger.Info("Force Quit");
 
@@ -220,9 +202,9 @@ namespace StardopPoolMinigame
                 return;
             }
 
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleKeyPress(key);
+                _scenes.GetCurrent()!.HandleKeyPress(key);
             }
         }
 
@@ -232,10 +214,9 @@ namespace StardopPoolMinigame
         /// <param name="key"><see cref="Keys">Key</see> representation of the key pressed.</param>
         public void receiveKeyRelease(Keys key)
         {
-            Logger.Debug($"Recieved Key Release {key.ToString()}");
-            if (_scene != null)
+            if (_scenes.GetCurrent() != null)
             {
-                _scene.HandleKeyReleased(key);
+                _scenes.GetCurrent()!.HandleKeyReleased(key);
             }
         }
 
@@ -251,6 +232,16 @@ namespace StardopPoolMinigame
         /// </summary>
         public void unload()
         {
+            if (_unloaded)
+            {
+                return;
+            }
+
+            _unloaded = true;
+            _scenes.GetCurrent()?.HandleQuit();
+            _scenes.Clear();
+            global::MinigameFramework.Utilities.Timer.Clear();
+
             Game1.stopMusicTrack(StardewValley.GameData.MusicContext.MiniGame);
             Game1.player.faceDirection(0);
         }
@@ -268,7 +259,7 @@ namespace StardopPoolMinigame
         /// </summary>
         public string minigameId()
         {
-            return "StarDropPoolMinigame";
+            return GameConstants.MinigameId;
         }
 
         /// <summary>
@@ -280,42 +271,6 @@ namespace StardopPoolMinigame
             Game1.currentMinigame = null;
 
             return true;
-        }
-
-        /// <summary>
-        /// Checks if a scene transition is necessary.
-        /// </summary>
-        protected void CheckForNewScene()
-        {
-            // If the current scene has a new scene, transition to it.
-            if (_scene != null && _scene.HasNewScene())
-            {
-                _exitingScene = _scene;
-                _scene = _scene.GetNewScene();
-
-                _exitingScene.SetTransitionState(TransitionState.Exiting);
-            }
-            
-            // If the last scene has finished transitioning out, remove it.
-            if (_exitingScene != null && _exitingScene.GetTransitionState() == TransitionState.Dead)
-            {
-                _exitingScene = null;
-            }
-        }
-
-        /// <summary>
-        /// Initializes the scenes.
-        /// </summary>
-        protected void InitializeScenes()
-        {
-            _scene = new MainMenuScene();
-        }
-
-        /// <summary>
-        /// Initializes the game state.
-        /// </summary>
-        protected void InitializeState()
-        {
         }
     }
 }

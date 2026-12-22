@@ -11,12 +11,22 @@ namespace MinigameFramework.Entities.Popups
     class Popup : Section
     {
         /// <summary>
-        /// Delay before showing the popup.
+        /// Popups draw over the rest of a scene unless told otherwise.
         /// </summary>
-        protected float _delay = 0;
+        public const float DefaultLayerDepth = 0.05f;
 
         /// <summary>
-        /// How long to show before disappearing.
+        /// Ticks to wait after <see cref="Show"/> before drawing.
+        /// </summary>
+        protected int _delay = 0;
+
+        /// <summary>
+        /// Ticks since the popup was shown.
+        /// </summary>
+        protected int _age = 0;
+
+        /// <summary>
+        /// Ticks to stay on screen after the delay, 0 or less to stay until dismissed.
         /// </summary>
         protected int _lifetime = 100;
 
@@ -34,77 +44,13 @@ namespace MinigameFramework.Entities.Popups
         /// Instantiates a new <see cref="Popup"/>.
         /// </summary>
         public Popup(
-            IEntity? parent = null,
-            string? key = null,
-            Vector2? anchor = null,
-            Position? position = Position.Fixed,
-            IList<IEntity>? children = null,
-            float? layerDepth = null,
-            bool? isHoverable = false,
-            bool? isInteractable = false,
-            IFilter? enteringTransition = null,
-            IFilter? exitingTransition = null,
-            bool? isRow = false,
-            bool? centerContent = false,
-            bool? center = false,
-            Vector2? contentOffset = null,
-            bool? fixedPosition = true,
-            float? gap = 0f,
-            float? height = -1f,
-            float? margin = 0f,           
-            float? marginBottom = 0f,
-            float? marginLeft = 0f,
-            float? marginRight = 0f,
-            float? marginTop = 0f,
-            float? maxHeight = -1f,
-            float? maxWidth = -1f,
-            float? minHeight = -1f,
-            float? minWidth = -1f,
-            bool? overflow = false,
-            float? padding = 0f,
-            float? paddingBottom = 0f,
-            float? paddingLeft = 0f,
-            float? paddingRight = 0f,
-            float? paddingTop = 0f,
-            float? width = -1f,
+            EntityOptions? options = null,
             bool? visible = false,
             int? delay = 0,
             int? lifetime = 100,
             bool? dismissable = true
         ) : base(
-            parent,
-            key,
-            anchor,
-            position,
-            children,
-            layerDepth,
-            isHoverable,
-            isInteractable,
-            enteringTransition,
-            exitingTransition,
-            isRow,
-            centerContent,
-            center,
-            contentOffset,
-            fixedPosition,
-            gap,
-            height,
-            margin,
-            marginBottom,
-            marginLeft,
-            marginRight,
-            marginTop,
-            maxHeight,
-            maxWidth,
-            minHeight,
-            minWidth,
-            overflow,
-            padding,
-            paddingBottom,
-            paddingLeft,
-            paddingRight,
-            paddingTop,
-            width
+            EntityOptions.Merge(options, new EntityOptions { Position = Position.Fixed, LayerDepth = DefaultLayerDepth })
         )
         {
             _delay = delay ?? 0;
@@ -116,10 +62,12 @@ namespace MinigameFramework.Entities.Popups
         /// <summary>
         /// Closes the popup.
         /// </summary>
-        public void Dismiss() {
-            _visible = false;
-
-            SetTransitionState(TransitionState.Exiting);
+        public void Dismiss()
+        {
+            SetTransitionState(
+                TransitionState.Exiting,
+                true
+            );
         }
 
         /// <inheritdoc cref="IEntity.GetName"/>
@@ -157,10 +105,47 @@ namespace MinigameFramework.Entities.Popups
         /// <summary>
         /// Shows the popup.
         /// </summary>
-        public void Show() {
+        public void Show()
+        {
             _visible = true;
+            _age = 0;
 
-            SetTransitionState(TransitionState.Entering);
+            SetTransitionState(
+                TransitionState.Entering,
+                true
+            );
+        }
+
+        /// <inheritdoc cref="IEntity.ShouldDraw"/>
+        public override bool ShouldDraw()
+        {
+            return _visible && _age >= _delay && base.ShouldDraw();
+        }
+
+        /// <inheritdoc cref="IEntity.Update"/>
+        public override void Update(GameTime time)
+        {
+            base.Update(time);
+
+            if (!_visible)
+            {
+                return;
+            }
+
+            if (GetTransitionState() == TransitionState.Dead)
+            {
+                _visible = false;
+                return;
+            }
+
+            _age += 1;
+
+            if (_lifetime > 0
+                && _age >= _delay + _lifetime
+                && GetTransitionState() == TransitionState.Present)
+            {
+                Dismiss();
+            }
         }
     }
 }

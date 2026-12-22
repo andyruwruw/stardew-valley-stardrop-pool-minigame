@@ -99,12 +99,7 @@ namespace MinigameFramework.Render.Filters
                 SetKey();
             }
 
-            int status = Utilities.Timer.StartTimer($"{_key}");
-
-            if (status == -1)
-            {
-                Start();
-            }
+            Utilities.Timer.RestartTimer(_key!);
         }
 
         /// <inheritdoc cref="IFilter.Stop"/>
@@ -115,7 +110,7 @@ namespace MinigameFramework.Render.Filters
                 SetKey();
             }
 
-            Utilities.Timer.EndTimer($"{_key}");
+            Utilities.Timer.EndTimer(_key!);
         }
 
         /// <summary>
@@ -125,7 +120,7 @@ namespace MinigameFramework.Render.Filters
         {
             if (_key != null)
             {
-                return Utilities.Timer.CheckTimer($"{_key}");
+                return Utilities.Timer.CheckTimer(_key!);
             }
 
             return 0;

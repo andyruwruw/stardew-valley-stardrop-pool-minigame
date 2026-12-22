@@ -13,25 +13,25 @@ namespace MinigameFramework.Helpers
     static class RenderHelpers
     {
         /// <summary>Stardew Valley zoom settings.</summary>
-		public static float PixelZoomAdjustement()
+        public static float PixelZoomAdjustement()
         {
             return 1f / Game1.options.zoomLevel;
         }
 
         /// <summary>Tile size and pixel zoom adjustment.</summary>
-		/// <returns>Multiplier value</returns>
-		public static float TileScale()
+        /// <returns>Multiplier value</returns>
+        public static float TileScale()
         {
             return 4 * PixelZoomAdjustement();
         }
 
         /// <summary>
-		/// Converts <see cref="Vector2"/> coordinates relative to <see cref="AdjustedScreen"/>, to
-		/// <see cref="Vector2"/> relative to <see cref="Viewport"/>.
-		/// </summary>
-		/// <param name="point"><see cref="Vector2"/> relative to <see cref="AdjustedScreen"/></param>
-		/// <returns><see cref="Vector2"/> relative to <see cref="Viewport"/></returns>
-		public static Vector2 ConvertAdjustedScreenToRaw(Vector2 point)
+        /// Converts <see cref="Vector2"/> coordinates relative to <see cref="AdjustedScreen"/>, to
+        /// <see cref="Vector2"/> relative to <see cref="Viewport"/>.
+        /// </summary>
+        /// <param name="point"><see cref="Vector2"/> relative to <see cref="AdjustedScreen"/></param>
+        /// <returns><see cref="Vector2"/> relative to <see cref="Viewport"/></returns>
+        public static Vector2 ConvertAdjustedScreenToRaw(Vector2 point)
         {
             return Vector2.Add(
                 Vector2.Multiply(
@@ -43,12 +43,12 @@ namespace MinigameFramework.Helpers
         }
 
         /// <summary>
-		/// Converts <see cref="Vector2"/> coordinates relative to <see cref="Viewport"/>, to <see cref="Vector2"/>
-		/// relative to <see cref="AdjustedScreen"/>.
-		/// </summary>
-		/// <param name="point"><see cref="Vector2"/> relative to <see cref="Viewport"/></param>
-		/// <returns><see cref="Vector2"/> relative to <see cref="AdjustedScreen"/></returns>
-		public static Vector2 ConvertRawToAdjustedScreen(Vector2 point)
+        /// Converts <see cref="Vector2"/> coordinates relative to <see cref="Viewport"/>, to <see cref="Vector2"/>
+        /// relative to <see cref="AdjustedScreen"/>.
+        /// </summary>
+        /// <param name="point"><see cref="Vector2"/> relative to <see cref="Viewport"/></param>
+        /// <returns><see cref="Vector2"/> relative to <see cref="AdjustedScreen"/></returns>
+        public static Vector2 ConvertRawToAdjustedScreen(Vector2 point)
         {
             return Vector2.Divide(
                 Vector2.Subtract(
@@ -60,7 +60,7 @@ namespace MinigameFramework.Helpers
         }
 
         /// <summary>Dimensions of the Stardew Valley window.</summary>
-		public class Viewport
+        public class Viewport
         {
             /// <summary>Gets center of the Stardew Valley window.</summary>
             public static Vector2 GetCenter()
@@ -88,7 +88,7 @@ namespace MinigameFramework.Helpers
         }
 
         /// <summary>Dimensions of the minigame window adjusted with zoom settings and tile scale.</summary>
-		public class AdjustedScreen
+        public class AdjustedScreen
         {
             /// <summary>Gets center of minigame window adjusted with zoom settings and tile scale.</summary>
             public static Vector2 GetCenter()
@@ -485,7 +485,7 @@ namespace MinigameFramework.Helpers
             {
                 float width = entity.GetWidth();
                 float height = entity.GetHeight();
-                Vector2 topLeft = entity.GetTopLeft();
+                Vector2 topLeft = entity.GetAnchor();
 
                 if (topLeft.X < left)
                 {
@@ -525,14 +525,10 @@ namespace MinigameFramework.Helpers
             float weight = 0.5f
         )
         {
-            float counterWeight = 1f - weight;
+            Color combined = Color.Lerp(color2, color1, weight);
+            combined.A = color1.A < color2.A ? color1.A : color2.A;
 
-            return new Color(
-                color1.R * weight + color2.R * counterWeight,
-                color1.G * weight + color2.G * counterWeight,
-                color1.B * weight + color2.B * counterWeight,
-                color1.A < color1.A ? color1.A : color1.A
-            );
+            return combined;
         }
     }
 }

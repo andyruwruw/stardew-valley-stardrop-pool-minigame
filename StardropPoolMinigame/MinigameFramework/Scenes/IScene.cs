@@ -27,6 +27,11 @@ namespace MinigameFramework.Scenes
         void Start();
 
         /// <summary>
+        /// Builds the scene's entities. Called once, after construction and before <see cref="Start"/>.
+        /// </summary>
+        void Initialize();
+
+        /// <summary>
         /// General update for a scene.
         /// </summary>
         void Update(GameTime time);
@@ -108,6 +113,11 @@ namespace MinigameFramework.Scenes
             int x,
             int y
         );
+
+        /// <summary>
+        /// Called when the minigame closes while this scene is showing.
+        /// </summary>
+        void HandleQuit();
 
         /// <summary>
         /// Retrieves the scene name.
